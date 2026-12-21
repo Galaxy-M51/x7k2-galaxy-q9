@@ -1,0 +1,4649 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+  <meta name="robots" content="noindex, nofollow">
+  <script>
+    window.addEventListener("error", function (e) {
+      var b = document.getElementById("__err");
+      if (!b) {
+        b = document.createElement("div"); b.id = "__err";
+        b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 14px;font:13px/1.4 monospace;white-space:pre-wrap;max-height:30vh;overflow:auto";
+        (document.body || document.documentElement).appendChild(b);
+      }
+      b.textContent += "Fehler: " + e.message + " (Zeile " + e.lineno + ")\n";
+    });
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GalaxyTV – Stream &amp; Archiv</title>
+  <style>
+    :root {
+      --bg: #070912;
+      --panel: rgba(18, 22, 36, 0.84);
+      --panel-solid: #12172a;
+      --card: #151b31;
+      --card-hover: #1f2847;
+      --text: #f3f6ff;
+      --muted: #9fb0d6;
+      --border: rgba(148, 163, 255, 0.16);
+      --live: #ff3b6b;
+      --new: #10b981;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --glow: rgba(124, 92, 255, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.10), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .owner-only { display: none !important; }
+    body.is-owner .owner-only { display: block !important; }
+    body.is-owner button.owner-only,
+    body.is-owner .owner-only-inline { display: inline-flex !important; }
+
+    body.cinema-mode .topbar-wrap,
+    body.cinema-mode .hero,
+    body.cinema-mode .featured-lp-section,
+    body.cinema-mode .catalog-section,
+    body.cinema-mode .tools-section {
+      opacity: 0.12;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .cinema-toggle-floating {
+      display: none;
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 60;
+      background: var(--live);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    body.cinema-mode .cinema-toggle-floating { display: block; }
+
+    .topbar-wrap {
+      position: fixed;
+      top: 12px;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .topbar {
+      pointer-events: auto;
+      position: relative;
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(12, 16, 30, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .logo-pill {
+      position: absolute;
+      left: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 900;
+      padding: 7px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 1rem;
+      box-shadow: 0 0 20px var(--glow);
+      white-space: nowrap;
+    }
+
+    .account-btn {
+      position: absolute;
+      right: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    body.is-owner .account-btn {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 999px;
+      max-width: 100%;
+    }
+
+    .nav-pills button {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-pills button.active,
+    .nav-pills button:hover {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    @media (max-width: 920px) {
+      .topbar {
+        flex-wrap: wrap;
+        border-radius: 20px;
+        padding: 10px;
+      }
+      .logo-pill, .account-btn { position: static; }
+      .nav-pills {
+        order: 3;
+        width: 100%;
+        border-radius: 14px;
+        overflow-x: auto;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+      }
+    }
+
+    .hero {
+      position: relative;
+      min-height: 58vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 118px 16px 28px;
+      overflow: hidden;
+      background: #0b0e18;
+    }
+
+    @media (max-width: 920px) {
+      .hero { padding-top: 146px; min-height: auto; }
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.58) saturate(1.08);
+      transform: scale(1.02);
+      transition: background-image 0.35s ease;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 9, 18, 0.32) 0%, rgba(7, 9, 18, 0.44) 52%, var(--bg) 100%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 420px;
+}
+
+.hero-title-main {
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-progress-bar {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.hero-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(124, 92, 255, 0.88), rgba(34, 211, 238, 0.72));
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+.hero-progress-label,
+.hero-progress-tabs {
+  position: relative;
+  z-index: 2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-progress-tabs {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.hero-tab-pill {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(7, 9, 18, 0.55);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hero-tab-pill.active {
+  background: #fff;
+  color: #070912;
+  border-color: #fff;
+}
+    
+    @media (max-width: 780px) {
+      .hero-highlights { grid-template-columns: 1fr; }
+    }
+
+    .hero-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .hero-slot:hover {
+      border-color: var(--accent-2);
+      background: rgba(124, 92, 255, 0.16);
+    }
+
+    .hero-slot-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hero-slot-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .hero-slot-title {
+      font-size: 1rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-new {
+      background: var(--new);
+      color: #042f2e;
+      font-weight: 900;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .badge-lp {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+
+    /* ===== Hero-Slider (Leiste mit Fortschritt + wechselnder Hintergrund) ===== */
+    .hero { min-height: 64vh; }
+    .hero-bg {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      filter: brightness(0.82) saturate(1.1);
+      transform: scale(1.03);
+    }
+    .hero-bg.show { opacity: 1; }
+    .hero::after {
+      background: linear-gradient(180deg, rgba(7, 9, 18, 0.12) 0%, rgba(7, 9, 18, 0.22) 55%, var(--bg) 100%);
+    }
+    .hero-inner { background: rgba(14, 18, 34, 0.66); }
+
+    .hero-highlights { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .hero-slot { position: relative; overflow: hidden; width: 100%; }
+    .hero-slot-left { flex: 1 1 auto; }
+    .hero-slot > *:not(.hero-slot-progress) { position: relative; z-index: 1; }
+    .hero-slot-progress {
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(124, 92, 255, 0.42), rgba(34, 211, 238, 0.28));
+      border-right: 2px solid rgba(255, 255, 255, 0.55);
+    }
+    .hero-slot.active { border-color: rgba(167, 139, 250, 0.65); }
+    .hero-slot.active .hero-slot-progress { animation: heroSlotFill 8s linear forwards; }
+    .hero-highlights.paused .hero-slot.active .hero-slot-progress { animation-play-state: paused; }
+    @keyframes heroSlotFill { from { width: 0; } to { width: 100%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slot.active .hero-slot-progress { animation: none; width: 100%; }
+    }
+
+
+    /* ===== Leisten nebeneinander ===== */
+    .hero-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-slot { border-radius: 14px; }
+    @media (max-width: 780px) { .hero-highlights { grid-template-columns: 1fr; } }
+
+    /* ===== GUI im Stil von gronkh.tv: Logo-Pille, Glas-Navigation, Pillen-Buttons ===== */
+    .topbar {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      padding: 0;
+      max-width: 1400px;
+      min-height: 56px;
+    }
+    .logo-pill {
+      left: 0;
+      background: linear-gradient(135deg, #b7a6f2, #9f8ae8);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      padding: 8px 24px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      text-shadow: 0 1px 2px rgba(60, 40, 120, 0.45);
+    }
+    .nav-pills {
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(76, 60, 150, 0.55), rgba(140, 58, 110, 0.45));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+    .nav-pills button {
+      background: rgba(125, 105, 195, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 7px 18px;
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .nav-pills button:hover { background: rgba(140, 120, 215, 0.6); transform: translateY(-1px); }
+    .nav-pills button.active {
+      background: linear-gradient(135deg, #5a3df0, #7c5cff 60%, #8f7bff);
+      border-color: #b6a9ff;
+      box-shadow: 0 0 18px rgba(124, 92, 255, 0.75);
+    }
+    .account-btn {
+      right: 0;
+      background: linear-gradient(90deg, rgba(76, 60, 150, 0.55), rgba(140, 58, 110, 0.45));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+      padding: 8px 18px;
+      font-weight: 800;
+    }
+    @media (max-width: 920px) {
+      .topbar { gap: 8px; }
+      .logo-pill, .account-btn { position: static; }
+    }
+
+
+    /* =====================================================================
+       GRONKH.TV-LOOK
+       ===================================================================== */
+    :root {
+      --bg: #18181d;
+      --panel-solid: #2a2850;
+      --card: #35335f;
+      --card-hover: #3e3b70;
+      --border: rgba(255, 255, 255, 0.09);
+      --pill-dark: #23214a;
+      --pill-border: #3d3a92;
+      --pill-btn: #4a4784;
+      --chip: #46437a;
+    }
+    body {
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700' fill='none' stroke='%2322d3ee' stroke-opacity='0.07' stroke-width='2'><polygon points='120,60 160,60 180,95 160,130 120,130 100,95'/><polygon points='520,420 580,420 610,472 580,524 520,524 490,472'/><polygon points='300,560 330,610 270,610'/><polygon points='560,90 590,140 530,140'/><polygon points='60,430 90,480 30,480'/></svg>");
+      background-repeat: repeat;
+    }
+
+    /* --- Kopfleiste --- */
+    .topbar-wrap { top: 10px; }
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      max-width: 1840px;
+      padding: 0 10px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      min-height: 0;
+    }
+    .logo-pill {
+      position: static;
+      justify-self: start;
+      background: var(--pill-dark);
+      border: 2px solid var(--pill-border);
+      color: #cfc4ff;
+      font-size: 1.6rem;
+      font-weight: 900;
+      padding: 6px 24px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      text-shadow: none;
+    }
+    .nav-pills {
+      justify-self: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--pill-dark);
+      border: 2px solid var(--pill-border);
+      backdrop-filter: none;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    }
+    .nav-pills button {
+      background: var(--pill-btn);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 7px 18px;
+      transform: none;
+    }
+    .nav-pills button:hover { background: #5a56a0; transform: none; }
+    .nav-pills button.active {
+      background: linear-gradient(135deg, #5a3df0, #7c5cff 65%, #8f7bff);
+      border-color: #c1b6ff;
+      box-shadow: 0 0 18px rgba(124, 92, 255, 0.8);
+    }
+    .topbar-right { justify-self: end; display: flex; align-items: center; gap: 10px; }
+    .icon-pill {
+      display: flex; gap: 6px; padding: 5px 8px;
+      background: var(--pill-dark); border: 2px solid var(--pill-border); border-radius: 999px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    }
+    .icon-pill button {
+      width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+      background: #5a56a0; color: #fff; font-size: 0.95rem;
+    }
+    .icon-pill button:hover { background: #6d68c0; }
+    .account-btn {
+      position: static;
+      background: var(--pill-dark);
+      border: 2px solid var(--pill-border);
+      backdrop-filter: none;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      padding: 9px 20px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 1100px) {
+      .topbar { grid-template-columns: 1fr; justify-items: center; }
+      .logo-pill, .topbar-right { justify-self: center; }
+      .nav-pills { max-width: 100%; overflow-x: auto; }
+    }
+
+    /* --- Seitentitel mit Türkis-Balken --- */
+    .page-title, .row-head h2 {
+      position: relative;
+      display: inline-block;
+      isolation: isolate;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      border-left: 0 !important;
+      padding-left: 0 !important;
+    }
+    .page-title { font-size: 3.2rem; line-height: 1.1; margin: 4px 0 24px 10px; display: none; }
+    body.show-filters .page-title { display: inline-block; }
+    .row-head h2 { font-size: 2rem; }
+    .page-title::after, .row-head h2::after {
+      content: ""; position: absolute; z-index: -1;
+      left: 26px; bottom: -4px; height: 30%; width: 560px; max-width: 70vw;
+      background: linear-gradient(90deg, #14b89a, rgba(20, 184, 154, 0));
+      border-radius: 4px;
+    }
+    .toolbar h2 { display: none; }
+
+    /* --- Ansichten: Hero nur auf der Startseite --- */
+    body.show-filters .hero { display: none; }
+    body.show-filters main { padding-top: 96px; }
+
+    /* --- Hero: Info oben, Leisten nebeneinander darunter --- */
+    .hero-inner {
+      background: rgba(40, 32, 38, 0.62);
+      border-radius: 26px;
+      padding: 20px 24px;
+      max-width: 1640px;
+      gap: 16px;
+    }
+    .hero-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .hero-main-left { min-width: 0; flex: 1 1 360px; display: flex; flex-direction: column; gap: 8px; }
+    .hero-main-title { display: flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 900; line-height: 1.2; flex-wrap: wrap; }
+    .hero-main-title .badge-new, .hero-main-title .badge-lp { font-size: 1rem; padding: 3px 10px; border-radius: 8px; }
+    .hero-main-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.86rem; font-weight: 700; }
+    .hero-main-meta span { background: rgba(255, 255, 255, 0.07); padding: 3px 12px; border-radius: 8px; }
+    #heroWatchBtn { background: #5a4df5; padding: 11px 20px; border-radius: 10px; font-size: 0.95rem; }
+    #heroWatchBtn:hover { background: #6e62ff; }
+
+    .hero-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .hero-slot {
+      padding: 0 16px; height: 38px; border-radius: 8px; gap: 10px;
+      justify-content: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid transparent;
+      font-size: 0.9rem; font-weight: 800;
+    }
+    .hero-slot-ico { font-size: 0.7rem; flex-shrink: 0; }
+    .hero-slot-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hero-slot-progress { background: #5a4df5; border-right: 0; }
+    .hero-slot.active { border-color: transparent; }
+    @media (max-width: 780px) { .hero-highlights { grid-template-columns: 1fr; } }
+
+    /* --- Panels (Streams, Let's Plays, Kategorien) --- */
+    .row-section {
+      background: var(--panel-solid);
+      border-radius: 26px;
+      padding: 22px 24px 26px;
+      border: 1px solid var(--border);
+    }
+    .row-head { margin-bottom: 22px; }
+
+    /* --- Filterleiste wie bei gronkh.tv --- */
+    .filter-bar-wrap { background: var(--panel-solid); border-radius: 22px; padding: 18px 22px; border: 1px solid var(--border); }
+    .controls { max-width: none; width: 100%; gap: 16px; align-items: flex-end; }
+    .controls > .ctl { flex: 0 1 240px; display: flex; flex-direction: column; gap: 6px; }
+    .controls > .ctl-search { flex: 1 1 320px; }
+    .ctl-label { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: #e8e6ff; }
+    select, input[type="search"], input[type="text"] { background: #1d1c38; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 11px 14px; font-weight: 700; }
+    .tag-row { margin-top: 12px; }
+    .tag-chip { background: var(--chip); border-color: transparent; color: #fff; font-weight: 700; }
+
+    /* --- Karten (Streams) --- */
+    .streams-grid { gap: 20px; }
+    body[data-view="vod"] .streams-grid, body[data-view="favorites"] .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    @media (max-width: 1280px) { body[data-view="vod"] .streams-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 800px) { body[data-view="vod"] .streams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { body[data-view="vod"] .streams-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 0; border-radius: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+    .card:hover { background: var(--card-hover); transform: translateY(-3px); }
+    .thumb-wrap { border-radius: 14px 14px 0 0; }
+    .card-body { padding: 14px 16px 16px; gap: 10px; }
+    .card-title { font-weight: 900; font-size: 1.02rem; }
+    .card-badge, .card-num { background: rgba(20, 20, 40, 0.82); border: 0; font-weight: 800; font-size: 0.78rem; border-radius: 8px; padding: 3px 8px; }
+    .card-pills span { background: var(--chip); color: #fff; border-radius: 8px; padding: 3px 9px; font-weight: 800; }
+    .card .meta { font-weight: 700; color: #b7b4e6; }
+    .icon-btn { border-radius: 9px; background: rgba(20, 20, 40, 0.82); border: 0; }
+
+    /* --- Let's-Play-Seite: breite Karten, 2 pro Reihe --- */
+    .playlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 1000px) { .playlist-grid { grid-template-columns: 1fr; } }
+    .playlist-card {
+      grid-template-columns: 250px 1fr;
+      align-items: stretch;
+      background: linear-gradient(120deg, rgba(60, 56, 120, 0.9), rgba(60, 40, 70, 0.55));
+      border: 0; border-radius: 20px; padding: 16px; gap: 18px;
+      transition: transform 0.2s ease;
+    }
+    .playlist-card:hover { transform: translateY(-3px); }
+    .playlist-thumb { border-radius: 10px; border-bottom: 6px solid #a855f7; }
+    .playlist-title { font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+    .playlist-card > div { display: flex; flex-direction: column; gap: 8px; }
+    .playlist-stats { margin-top: auto; justify-content: flex-end; }
+    .stat-pill { background: var(--chip); border: 0; font-weight: 800; border-radius: 10px; padding: 4px 12px; }
+    @media (max-width: 560px) { .playlist-card { grid-template-columns: 1fr; } }
+
+    /* --- Kategorien: Poster-Kacheln --- */
+    .categories-grid { gap: 18px; }
+    .category-tile { position: relative; aspect-ratio: 3 / 4; border: 0; border-radius: 16px; background: #1d1c38; }
+    .category-cover { position: absolute; inset: 0; aspect-ratio: auto; }
+    .category-cover img { width: 100%; height: 100%; }
+    .category-body {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 16px;
+      background: linear-gradient(180deg, transparent, rgba(8, 8, 20, 0.92));
+      gap: 8px;
+    }
+    .category-name { font-size: 1.25rem; font-weight: 900; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+    .category-counts { justify-content: flex-start; gap: 8px; }
+    .category-counts span { background: rgba(20, 20, 40, 0.78); border-radius: 999px; padding: 3px 10px; color: #fff; font-weight: 800; }
+
+    /* --- Let's Play Highlight (Startseite) --- */
+    .featured-lp { border-radius: 26px; border: 0; background: #14151c; padding: 30px; }
+    .featured-lp-bg { filter: blur(6px) brightness(0.42); }
+    .featured-lp-inner { grid-template-columns: 290px 1fr; gap: 32px; }
+    @media (max-width: 820px) { .featured-lp-inner { grid-template-columns: 1fr; } }
+    .featured-cover-col { background: rgba(10, 10, 20, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 22px; padding: 12px; }
+    .featured-cover { border-radius: 12px; border: 0; }
+    #featuredWatchBtn { background: #5a4df5; border-radius: 6px; padding: 12px; }
+    #featuredFavBtn { background: #d9d6ff; color: #1c1b38; border: 0; border-radius: 6px; padding: 12px; }
+    .featured-lp-heading { font-size: 2.6rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
+    .featured-lp-heading .lp-label { color: #cfd0d8; }
+    .featured-lp-desc { color: #f1f1fa; font-size: 1rem; max-width: 820px; }
+    .mini-ep-card { background: transparent; border: 0; border-radius: 0; }
+    .mini-ep-thumb { border-radius: 12px; overflow: hidden; border: 2px solid rgba(255, 230, 160, 0.35); }
+    .mini-ep-title { padding: 10px 2px 0; font-weight: 800; font-size: 0.86rem; }
+    .mini-ep-badge { background: rgba(20, 20, 40, 0.85); border-radius: 6px; }
+    .to-playlist-tile { background: rgba(255, 255, 255, 0.09); border: 0; border-radius: 12px; }
+
+
+    /* ===== Schrift & Icons ===== */
+    body, button, input, select, textarea {
+      font-family: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    h1, h2, h3, .logo-pill, .nav-pills button, .card-title, .category-name, .playlist-title { letter-spacing: -0.01em; }
+    .ico { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .ico.ico-fill { fill: currentColor; stroke: none; }
+    .icon-pill button { display: inline-flex; align-items: center; justify-content: center; }
+    .icon-pill .ico { width: 18px; height: 18px; }
+    .account-btn { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-slot-ico { display: inline-flex; font-size: 0.8rem; }
+    .btn-primary, .btn-secondary, .btn-ghost, .type-pill { gap: 8px; }
+    .category-counts span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Navigation leicht durchsichtig wie bei gronkh.tv */
+    .nav-pills { background: rgba(35, 33, 74, 0.58); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .nav-pills button { font-weight: 700; background: rgba(110, 100, 190, 0.45); }
+
+    /* ===== Schnellsuche (Popup) ===== */
+    .qs-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 8vh 16px 16px;
+      background: rgba(6, 6, 14, 0.62);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      animation: qsFade 0.18s ease;
+      overflow-y: auto;
+    }
+    .qs-overlay[hidden] { display: none; }
+    @keyframes qsFade { from { opacity: 0; } to { opacity: 1; } }
+    .qs-box {
+      width: 100%; max-width: 1020px;
+      background: #26243f;
+      border-radius: 30px;
+      padding: 18px 18px 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      animation: qsPop 0.2s ease;
+    }
+    @keyframes qsPop { from { transform: translateY(-10px) scale(0.98); } to { transform: none; } }
+    .qs-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px; }
+    .qs-head h2 { font-size: 2rem; font-weight: 900; }
+    .qs-close { width: 34px; height: 34px; border-radius: 8px; border: 0; background: #5a4df5; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .qs-close:hover { background: #6e62ff; }
+    .qs-close .ico { width: 16px; height: 16px; }
+    .qs-bar { display: flex; gap: 8px; padding: 12px; background: #3a3770; border-radius: 22px; }
+    .qs-input-wrap { position: relative; flex: 1; }
+    .qs-input-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #7c5cff; display: inline-flex; pointer-events: none; }
+    .qs-input-ico .ico { width: 16px; height: 16px; }
+    .qs-input-wrap input#qsInput {
+      width: 100%; background: #f5f5fb; color: #25233f;
+      border: 2px solid transparent; border-radius: 10px;
+      padding: 14px 16px 14px 42px; font-size: 1rem; font-weight: 600;
+    }
+    .qs-input-wrap input#qsInput::placeholder { color: #9a98bd; font-weight: 600; }
+    .qs-input-wrap input#qsInput:focus { outline: none; border-color: #8c7dff; box-shadow: 0 0 0 3px rgba(140, 125, 255, 0.35); }
+    .qs-adv { border: 0; background: #5a4df5; color: #fff; font-weight: 800; font-size: 0.92rem; padding: 0 18px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .qs-adv:hover { background: #6e62ff; }
+    .qs-body { padding: 8px 6px 0; }
+    .qs-empty { text-align: center; padding: 34px 10px 8px; }
+    .qs-empty .ico { width: 34px; height: 34px; stroke-width: 3; margin-bottom: 12px; }
+    .qs-empty h3 { font-size: 2.1rem; font-weight: 900; line-height: 1.25; margin-bottom: 26px; }
+    .qs-empty p { font-size: 0.82rem; font-weight: 700; color: #cfcde8; margin-top: 8px; }
+    .qs-empty a { color: #8c7dff; text-decoration: underline; cursor: pointer; }
+    .qs-section { font-size: 0.74rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #cfcde8; margin: 18px 4px 10px; }
+    .qs-games { display: flex; flex-wrap: wrap; gap: 8px; }
+    .qs-game { border: 0; background: var(--chip); color: #fff; font-weight: 800; font-size: 0.86rem; border-radius: 10px; padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .qs-game:hover { background: #5a56a0; }
+    .qs-list { display: flex; flex-direction: column; gap: 8px; }
+    .qs-result { display: grid; grid-template-columns: 132px 1fr auto; gap: 14px; align-items: center; text-align: left; width: 100%; border: 0; border-radius: 14px; padding: 8px; background: #302e57; color: #fff; cursor: pointer; }
+    .qs-result:hover { background: #3e3b70; }
+    .qs-result img { width: 132px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; background: #14132a; display: block; }
+    .qs-r-title { font-weight: 800; font-size: 0.98rem; line-height: 1.3; }
+    .qs-r-meta { font-size: 0.78rem; font-weight: 600; color: #b7b4e6; margin-top: 4px; }
+    .qs-r-badge { background: var(--chip); border-radius: 8px; padding: 3px 10px; font-size: 0.74rem; font-weight: 800; margin-right: 6px; }
+    .qs-none { text-align: center; padding: 34px 10px 12px; font-weight: 800; font-size: 1.2rem; }
+    @media (max-width: 640px) {
+      .qs-bar { flex-direction: column; }
+      .qs-adv { padding: 12px; }
+      .qs-empty h3 { font-size: 1.5rem; }
+      .qs-result { grid-template-columns: 96px 1fr; }
+      .qs-result img { width: 96px; }
+      .qs-r-badge { display: none; }
+    }
+
+    .btn-primary, .btn-secondary, .btn-ghost {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #5b6cff); }
+    .btn-secondary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); }
+
+    .continue-banner {
+      padding: 9px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      flex-wrap: wrap;
+    }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 20px 16px 72px; }
+
+    .featured-lp-section { margin-bottom: 32px; }
+
+    .featured-lp {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #101526;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .featured-lp-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px) brightness(0.32);
+      transform: scale(1.12);
+    }
+
+    .featured-lp-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 820px) { .featured-lp-inner { grid-template-columns: 1fr; } }
+
+    .featured-cover-col { display: flex; flex-direction: column; gap: 10px; }
+    .featured-cover { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16); background: #090c16; }
+
+    .featured-lp-heading { font-size: 1.45rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 8px; }
+    .featured-lp-desc { color: var(--muted); font-size: 0.92rem; max-width: 720px; margin-bottom: 16px; }
+
+    .featured-eps-row { display: grid; grid-template-columns: repeat(3, 1fr) 150px; gap: 12px; }
+    @media (max-width: 960px) { .featured-eps-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .featured-eps-row { grid-template-columns: 1fr; } }
+
+    .mini-ep-card {
+      background: rgba(10, 14, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .mini-ep-card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+    .mini-ep-thumb { position: relative; aspect-ratio: 16 / 9; background: #090c16; }
+    .mini-ep-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-ep-badge { position: absolute; bottom: 6px; left: 6px; background: rgba(7, 9, 18, 0.88); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+    .mini-ep-title { padding: 8px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .to-playlist-tile {
+      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 120px;
+      padding: 12px;
+    }
+    .to-playlist-tile:hover { background: rgba(124, 92, 255, 0.2); border-color: var(--accent-2); }
+    .to-playlist-tile span { color: var(--muted); font-size: 0.76rem; font-weight: 600; }
+
+    .player-box {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 50;
+    }
+    .player-box.open { display: block; }
+    .player-wrap { position: relative; padding-bottom: 56.25%; background: #000; }
+    .player-wrap iframe, .player-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+    .file-notice {
+      position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 70% 60%, #2a1740 0%, #0f0f14 65%);
+    }
+    .file-notice h3 { font-size: 1.4rem; font-weight: 900; }
+    .file-notice p { max-width: 560px; color: #cfcde8; font-size: 0.92rem; line-height: 1.5; }
+    .file-notice .btn-primary { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; }
+    .player-meta { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .player-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .player-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
+
+    .vod-info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px 18px 20px;
+      background: rgba(15, 20, 36, 0.92);
+      border-top: 1px solid var(--border);
+    }
+    .vod-info-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .vod-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .vod-stat-badge { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .vod-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .vod-link-preview { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; color: var(--muted); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vod-desc-box { background: rgba(124, 92, 255, 0.14); border: 1px solid rgba(124, 92, 255, 0.28); border-radius: 12px; padding: 14px 16px; }
+    .vod-section-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .vod-desc-text { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+    .vod-tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vod-tag-pill { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .vod-chapters-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .vod-chapter-card { display: flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; color: var(--text); text-align: left; min-width: 175px; }
+    .vod-chapter-card:hover { border-color: var(--accent-2); background: rgba(124, 92, 255, 0.2); }
+    .vod-chapter-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); display: grid; place-items: center; font-size: 1rem; flex-shrink: 0; }
+    .vod-chapter-label { font-size: 0.84rem; font-weight: 700; line-height: 1.25; }
+    .vod-chapter-time { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .filter-bar-wrap { display: none; margin-bottom: 22px; background: var(--panel-solid); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+    body.show-filters .filter-bar-wrap { display: block; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 760px; }
+    .controls > * { flex: 1 1 160px; min-width: 0; }
+
+    select, input, textarea {
+      background: #0d1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-chip { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; cursor: pointer; }
+    .tag-chip.active { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+
+    .row-section { margin-bottom: 36px; }
+    .row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .row-head h2 { font-size: 1.3rem; font-weight: 800; border-left: 4px solid var(--accent-2); padding-left: 10px; }
+
+    .streams-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1080px) { .streams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .streams-grid { grid-template-columns: 1fr; } }
+
+    .categories-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1120px) { .categories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px) { .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 440px) { .categories-grid { grid-template-columns: 1fr; } }
+
+    .category-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .category-tile:hover { transform: translateY(-4px); border-color: var(--accent-2); }
+    .category-cover { aspect-ratio: 16 / 9; background: #090c16; overflow: hidden; }
+    .category-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .category-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .category-name { font-weight: 800; font-size: 0.94rem; line-height: 1.25; }
+    .category-counts { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+
+    .playlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    @media (max-width: 560px) { .playlist-grid { grid-template-columns: 1fr; } }
+
+    .playlist-card {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: linear-gradient(145deg, rgba(124, 92, 255, 0.14), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    @media (max-width: 560px) { .playlist-card { grid-template-columns: 1fr; } }
+    .playlist-thumb { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; object-fit: cover; display: block; background: #090c16; }
+    .playlist-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 6px; }
+    .playlist-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .playlist-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; font-weight: 700; }
+    .stat-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover { transform: translateY(-4px) scale(1.01); background: var(--card-hover); }
+    .thumb-wrap { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #090c16; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(7, 9, 18, 0.88); border: 1px solid var(--border); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+    .card-num { position: absolute; bottom: 8px; right: 8px; background: rgba(7, 9, 18, 0.88); color: #cbd5e1; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+    .card-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+    .icon-btn { background: rgba(7, 9, 18, 0.86); border: 1px solid var(--border); color: #fff; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn.fav-active { color: #ff4d79; border-color: #ff4d79; }
+    .icon-btn.edit-btn:hover { background: rgba(124, 92, 255, 0.9); border-color: var(--accent-2); }
+    .icon-btn.del-btn:hover { background: rgba(239, 68, 68, 0.88); border-color: #ef4444; }
+    .card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .card-title { font-weight: 700; font-size: 0.95rem; line-height: 1.35; }
+    .card-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.74rem; color: var(--muted); }
+
+    .tools-box { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 24px; }
+    .quick-type-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .type-pill { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; cursor: pointer; }
+    .type-pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+
+    .game-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .game-chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: rgba(124, 92, 255, 0.14); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .game-chip:hover { border-color: var(--accent-2); }
+
+    .quick-preview-row { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+    .quick-preview-row.empty { grid-template-columns: 1fr; }
+    @media (max-width: 640px) { .quick-preview-row { grid-template-columns: 1fr; } }
+    .quick-preview-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #090c16; }
+    .quick-preview-img:not([src]), .quick-preview-img[src=""] { display: none; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .upload-box { border: 1px dashed var(--border); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, 0.03); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+    dialog {
+      margin: auto;
+      background: var(--panel-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 520px;
+      width: calc(100% - 24px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .login-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .login-error { color: #fb7185; font-size: 0.84rem; display: none; }
+  
+body:not(.is-owner) .owner-only,
+body:not(.is-owner) .owner-only-inline {
+  display: none !important;
+}
+
+</style>
+</head>
+<body data-view="all">
+  <button class="cinema-toggle-floating" id="exitCinemaBtn">Kino-Modus beenden</button>
+
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="logo-pill" href="#top">GalaxyTV</a>
+      <nav class="nav-pills">
+        <button class="active" data-view="all">Startseite</button>
+        <button data-view="vod" class="">Streams</button>
+        <button data-view="letsplay">Let's Plays</button>
+        <button data-view="categories">Kategorien</button>
+        <button data-view="favorites" class="">Merkliste</button>
+      </nav>
+      <div class="topbar-right">
+        <div class="icon-pill">
+          <button type="button" id="topSearchBtn" title="Suchen" aria-label="Suchen"><span data-icon="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"></circle><path d="M15.6 15.6 21 21" stroke-width="3"></path><path d="M7.7 9.4a3.1 3.1 0 0 1 2.3-2.2" stroke-width="1.7" opacity=".55"></path></svg></span></button>
+          <button type="button" id="topFavBtn" title="Merkliste" aria-label="Merkliste"><span data-icon="bookmark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.5h11.6a1 1 0 0 1 1 1V21L12 16.6 5.2 21V4.5a1 1 0 0 1 1-1z"></path></svg></span></button>
+        </div>
+        <button class="account-btn" id="accountBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"></path></svg> Besitzer</button>
+      </div>
+    </header>
+  </div>
+
+  <section class="hero" id="top">
+    <div class="hero-bg" id="heroBg" style="background-image: url(&quot;https://img.youtube.com/vi/yHlpTeiyzZQ/hqdefault.jpg&quot;);"></div>
+    <div class="hero-bg show" id="heroBgB" style="background-image: url(&quot;https://img.youtube.com/vi/yHlpTeiyzZQ/maxresdefault.jpg&quot;);"></div>
+    <div class="hero-inner">
+      <div class="hero-main">
+        <div class="hero-main-left">
+          <div class="hero-main-title">
+            <span class="badge-new" id="heroBadge">NEUESTER STREAM</span>
+            <span id="heroTitle">Freestyle Freestyle</span>
+          </div>
+          <div class="hero-main-meta">
+            <span id="heroGame">Spiel: Live Streams</span>
+            <span id="heroDate">2026-12-18</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="heroWatchBtn" type="button"><span data-icon="play"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></span> Jetzt Anschauen</button>
+      </div>
+
+      <div class="hero-highlights" id="heroHighlights">
+        <button class="hero-slot" id="latestVideoSlot" type="button" style="display: flex;">
+          <span class="hero-slot-progress"></span>
+          <span class="hero-slot-ico" data-icon="play"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
+          <span class="hero-slot-label" id="latestVideoTitle">Wir sabotieren Jokers Kontrollraum | Batman: Arkham Asylum #15</span>
+        </button>
+        <button class="hero-slot active" id="latestVodSlot" type="button" style="display: flex;">
+          <span class="hero-slot-progress"></span>
+          <span class="hero-slot-ico" data-icon="stream"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"></path></svg></span>
+          <span class="hero-slot-label" id="latestVodTitle">Freestyle Freestyle</span>
+        </button>
+      </div>
+
+      <div class="continue-banner" id="continueBanner" style="display: flex;">
+        <span id="continueText">Zuletzt gesehen: Wir sabotieren Jokers Kontrollraum | Batman: Arkham Asylum #15</span>
+        <button class="btn-secondary" id="continueBtn">Weiterschauen</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="archiv">
+    <section class="player-box" id="playerBox">
+      <div class="player-wrap" id="playerWrap">
+        <iframe id="mainPlayer" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+        <video id="localPlayer" controls="" playsinline="" style="display:none;"></video>
+        <div class="file-notice" id="fileNotice">
+          <h3>Hier kann YouTube nicht abspielen</h3>
+          <p>Die Seite wurde direkt als Datei geöffnet. Dann blockiert YouTube den eingebetteten Player (Fehler 153). Über einen normalen Internet-Link (https://…) funktioniert der Player hier direkt.</p>
+          <a class="btn-primary" id="fileNoticeBtn" href="#" target="_blank" rel="noopener">Video auf YouTube ansehen</a>
+        </div>
+      </div>
+      <div class="player-meta">
+        <div class="player-head">
+          <div>
+            <h1 id="playerTitle">Stream wird geladen...</h1>
+            <div class="meta" id="playerMeta"></div>
+          </div>
+          <button class="btn-ghost" id="closePlayerBtn" type="button">✕ Schließen</button>
+        </div>
+        <div class="player-actions">
+          <button class="btn-ghost" id="prevBtn">⏮ Vorherige Folge</button>
+          <button class="btn-ghost" id="nextBtn">⏭ Nächste Folge</button>
+          <button class="btn-ghost owner-only-inline owner-only" id="editCurrentBtn" type="button">✏️ Bearbeiten</button>
+          <a class="btn-ghost" id="openYoutubeBtn" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">↗ Auf YouTube öffnen</a>
+          <button class="btn-ghost" id="cinemaBtn">🎬 Kino-Modus</button>
+        </div>
+      </div>
+      <div class="vod-info-panel" id="vodInfoPanel" style="display:none;">
+        <div class="vod-info-top">
+          <div class="vod-badges">
+            <span class="vod-stat-badge" id="vodInfoType">Stream</span>
+            <span class="vod-stat-badge" id="vodInfoDate">-</span>
+          </div>
+          <div class="vod-share-row">
+            <button class="btn-secondary" id="vodFavBtn" type="button"><span data-icon="bookmark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.5h11.6a1 1 0 0 1 1 1V21L12 16.6 5.2 21V4.5a1 1 0 0 1 1-1z"></path></svg></span> Merken</button>
+            <span class="vod-link-preview" id="vodLinkPreview">-</span>
+            <button class="btn-ghost" id="vodShareBtn" type="button">Link Teilen</button>
+          </div>
+        </div>
+        <div class="vod-desc-box">
+          <div class="vod-section-title">Beschreibung</div>
+          <div class="vod-desc-text" id="vodInfoDesc"></div>
+        </div>
+        <div>
+          <div class="vod-section-title">Tags</div>
+          <div class="vod-tags-row" id="vodInfoTags"></div>
+        </div>
+        <div id="vodChaptersWrap" style="display:none;">
+          <div class="vod-section-title">Kapitel</div>
+          <div class="vod-chapters-grid" id="vodInfoChapters"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="catalog-section">
+      <h1 class="page-title" id="pageTitle"></h1>
+      <div class="filter-bar-wrap" id="filterBarWrap">
+        <div class="toolbar">
+          <h2 id="catalogTitle">Filter &amp; Suche</h2>
+          <div class="controls">
+            <div class="ctl ctl-search"><span class="ctl-label">Suche</span><input id="searchInput" type="search" placeholder="Suchen..."></div>
+            <div class="ctl"><span class="ctl-label">Spiel</span><select id="gameFilter"><option value="all">Alle Spiele</option><option value="Amnesia: The Bunker">Amnesia: The Bunker</option><option value="Batman: Arkham Asylum">Batman: Arkham Asylum</option><option value="Choo-Choo Charles">Choo-Choo Charles</option><option value="Contradiction: Spot the Liar!">Contradiction: Spot the Liar!</option><option value="Crime Scene Cleaner">Crime Scene Cleaner</option><option value="Dead by Daylight">Dead by Daylight</option><option value="Detroit: Become Human">Detroit: Become Human</option><option value="Escape the Backrooms">Escape the Backrooms</option><option value="Horror">Horror</option><option value="Killer in Purple 2">Killer in Purple 2</option><option value="Live Streams">Live Streams</option><option value="Resident Evil 2">Resident Evil 2</option><option value="Space Craft Beta">Space Craft Beta</option><option value="Subnautica">Subnautica</option><option value="VEIN">VEIN</option></select></div>
+            <div class="ctl"><span class="ctl-label">Sortieren</span><select id="sortSelect">
+              <option value="newest">Neueste zuerst</option>
+              <option value="oldest">Älteste zuerst</option>
+              <option value="title">A–Z</option>
+            </select></div>
+          </div>
+        </div>
+        <div class="tag-row" id="tagRow"><button class="tag-chip active">Alle Tags</button><button class="tag-chip">#Horror</button><button class="tag-chip">#Story</button><button class="tag-chip">#Survival</button></div>
+      </div>
+
+      <section class="row-section" id="categoriesSection" style="display:none;">
+        <div class="row-head">
+          <h2>Kategorien &amp; Spiele</h2>
+          <span class="meta" id="categoriesCount"></span>
+        </div>
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </section>
+
+      <section class="row-section" id="vodSection" style="display: block;">
+        <div class="row-head"><h2>Die neusten Streams</h2></div>
+        <div class="streams-grid" id="vodGrid"><article class="card">
+        <div class="thumb-wrap">
+          <span class="card-badge">VOD</span>
+          <span class="card-num">#1</span>
+          <div class="card-actions">
+            <button class="icon-btn fav-btn " title="Merkliste">♥</button>
+            <button class="icon-btn edit-btn owner-only-inline owner-only" title="Bearbeiten">✏️</button>
+            <button class="icon-btn del-btn owner-only-inline owner-only" title="Löschen">🗑</button>
+          </div>
+          <img src="https://img.youtube.com/vi/yHlpTeiyzZQ/hqdefault.jpg" alt="Freestyle Freestyle" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)">
+        </div>
+        <div class="card-body">
+          <div class="card-title">Freestyle Freestyle</div>
+          <div class="card-pills"><span>Live Streams</span></div>
+          <div class="meta">2026-12-18</div>
+        </div>
+      </article></div>
+      </section>
+
+      <section class="featured-lp-section" id="featuredLpSection" style="display: block;">
+        <div class="featured-lp">
+          <div class="featured-lp-bg" id="featuredLpBg" style="background-image: url(&quot;https://img.youtube.com/vi/TyzbskwbbsE/maxresdefault.jpg&quot;);"></div>
+          <div class="featured-lp-inner">
+            <div class="featured-cover-col">
+              <img class="featured-cover" id="featuredLpCover" alt="" src="https://img.youtube.com/vi/TyzbskwbbsE/maxresdefault.jpg">
+              <button class="btn-primary" id="featuredWatchBtn" type="button"><span data-icon="play"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></span> Jetzt ansehen</button>
+              <button class="btn-ghost" id="featuredFavBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.5h11.6a1 1 0 0 1 1 1V21L12 16.6 5.2 21V4.5a1 1 0 0 1 1-1z"></path></svg> Merken</button>
+            </div>
+            <div>
+              <h2 class="featured-lp-heading" id="featuredLpHeading"><span class="lp-label">LET'S PLAY:</span> Batman: Arkham Asylum</h2>
+              <p class="featured-lp-desc" id="featuredLpDesc">Aktuelle Let's-Play-Reihe – alle Folgen in der richtigen Reihenfolge.</p>
+              <div class="featured-eps-row" id="featuredEpsRow"><div class="mini-ep-card">
+          <div class="mini-ep-thumb">
+            <img src="https://img.youtube.com/vi/TyzbskwbbsE/hqdefault.jpg" alt="Willkommen in der Hölle von Gotham | Batman: Arkham Asylum #01" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)">
+            <span class="mini-ep-badge">S1 · E1</span>
+          </div>
+          <div class="mini-ep-title">Willkommen in der Hölle von Gotham | Batman: Arkham Asylum #01</div>
+        </div><div class="mini-ep-card">
+          <div class="mini-ep-thumb">
+            <img src="https://img.youtube.com/vi/oaoZgRonKjM/hqdefault.jpg" alt="Tödliches Giftgas und kein Entkommen | Batman: Arkham Asylum #02" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)">
+            <span class="mini-ep-badge">S1 · E2</span>
+          </div>
+          <div class="mini-ep-title">Tödliches Giftgas und kein Entkommen | Batman: Arkham Asylum #02</div>
+        </div><div class="mini-ep-card">
+          <div class="mini-ep-thumb">
+            <img src="https://img.youtube.com/vi/wMEQfnG7MTA/hqdefault.jpg" alt="Gordons Fährte Aufnehmen | Batman: Arkham Asylum #03" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)">
+            <span class="mini-ep-badge">S1 · E3</span>
+          </div>
+          <div class="mini-ep-title">Gordons Fährte Aufnehmen | Batman: Arkham Asylum #03</div>
+        </div><button class="to-playlist-tile" type="button"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"></path><circle cx="4" cy="6" r="1.1" fill="currentColor"></circle><circle cx="4" cy="12" r="1.1" fill="currentColor"></circle><circle cx="4" cy="18" r="1.1" fill="currentColor"></circle></svg> Zur Playlist</div><span>15 Videos</span></button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="row-section" id="lpSection" style="display:none;">
+        <div class="row-head">
+          <h2 id="lpHeading">Let's Plays</h2>
+          <button class="btn-ghost" id="backToPlaylistsBtn" style="display:none;">← Zurück zu allen Playlists</button>
+        </div>
+        <div class="playlist-grid" id="playlistGrid"></div>
+        <div class="grid" id="lpGrid" style="display:none;"></div>
+      </section>
+    </div>
+
+    <section class="tools-section tools-box owner-only" id="tools">
+      <h2><span data-icon="crown"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"></path></svg></span> Schnell hinzufügen</h2>
+      <p class="meta">Link einfügen, Spiel-Chip klicken (Folge wird automatisch hochgezählt) und speichern.</p>
+
+      <div class="quick-type-row">
+        <button class="type-pill active" type="button" data-type="letsplay"><span data-icon="gamepad"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 4.1l.7 4.3a2.6 2.6 0 0 1-4.6 2l-2-2.9H8L6 17.4a2.6 2.6 0 0 1-4.6-2l.7-4.3A5 5 0 0 1 7 7z"></path><path d="M8 10v4M6 12h4"></path><circle cx="16" cy="11" r=".9" fill="currentColor"></circle><circle cx="18" cy="13" r=".9" fill="currentColor"></circle></svg></span> Let's-Play-Folge</button>
+        <button class="type-pill" type="button" data-type="vod"><span data-icon="stream"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"></path></svg></span> Stream (VOD)</button>
+      </div>
+
+      <div class="game-chips" id="gameChips"><button type="button" class="game-chip">Batman: Arkham Asylum</button><button type="button" class="game-chip">Amnesia: The Bunker</button><button type="button" class="game-chip">Contradiction: Spot the Liar!</button><button type="button" class="game-chip">Escape the Backrooms</button><button type="button" class="game-chip">VEIN</button><button type="button" class="game-chip">Detroit: Become Human</button><button type="button" class="game-chip">Killer in Purple 2</button><button type="button" class="game-chip">Space Craft Beta</button><button type="button" class="game-chip">Crime Scene Cleaner</button><button type="button" class="game-chip">Horror</button><button type="button" class="game-chip">Live Streams</button><button type="button" class="game-chip">Resident Evil 2</button><button type="button" class="game-chip">Dead by Daylight</button><button type="button" class="game-chip">Subnautica</button><button type="button" class="game-chip">Choo-Choo Charles</button></div>
+
+      <div class="quick-preview-row empty" id="quickPreviewRow">
+        <img class="quick-preview-img" id="quickPreviewImg" alt="" style="display: none;">
+        <div>
+          <strong id="quickPreviewTitle">Noch kein Link oder Video gewählt</strong>
+          <div class="meta" id="quickPreviewInfo">Füge einen YouTube-Link ein oder wähle eine Datei.</div>
+        </div>
+      </div>
+
+      <form class="form-grid" id="addVideoForm">
+        <input id="inpUrl" class="full" placeholder="1. YouTube-Link oder Video-ID einfügen (z. B. https://youtu.be/...)">
+        <input id="inpGame" placeholder="2. Spiel / Playlist-Name (z. B. Batman: Arkham Asylum)" required="">
+        <input id="inpEpisode" type="number" min="1" placeholder="Folge # (auto)" style="display: block;">
+        <input id="inpTitle" placeholder="3. Titel (optional – auto)">
+        <input id="inpDate" type="date" required="">
+
+        <div class="upload-box full">
+          <div>
+            <strong>Oder lokales Video (.mp4 / .webm)</strong>
+            <div class="meta" id="uploadFileName">Keine Datei ausgewählt</div>
+          </div>
+          <label class="btn-ghost" style="cursor:pointer;">
+            📁 Datei wählen
+            <input type="file" id="inpVideoFile" accept="video/mp4,video/webm,video/ogg" hidden="">
+          </label>
+        </div>
+
+        <input id="inpTags" placeholder="Tags (optional, z. B. Story, Horror)">
+        <input id="inpChapters" data-vod-only="" placeholder="VOD-Kapitel (optional, z. B. 00:00 Start|15:30 Basis)" style="display: none;">
+        <textarea id="inpNotes" class="full" rows="2" placeholder="Kurze Beschreibung (optional)"></textarea>
+
+        <div class="player-actions full">
+          <button class="btn-secondary" type="submit">＋ Hinzufügen</button>
+          <button class="btn-ghost" type="button" id="exportBtn">⬇ JSON Export</button>
+          <button class="btn-secondary" type="button" id="saveCodeBtn">💾 Als index.html speichern</button>
+          <label class="btn-ghost" style="cursor:pointer;">
+            ⬆ JSON Import
+            <input type="file" id="importFile" accept=".json" hidden="">
+          </label>
+          <button class="btn-ghost" type="button" id="resetDefaultBtn">Standard wiederherstellen</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div class="qs-overlay" id="qsOverlay" hidden="">
+    <div class="qs-box" role="dialog" aria-modal="true" aria-label="Schnellsuche" id="abId0.2958393965652507">
+      <div class="qs-head">
+        <h2>Schnellsuche</h2>
+        <button class="qs-close" id="qsClose" type="button" aria-label="Schließen"><span data-icon="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-width="3"></path></svg></span></button>
+      </div>
+      <div class="qs-bar" id="abId0.6835919885005396">
+        <div class="qs-input-wrap" id="abId0.4321529840267232">
+          <span class="qs-input-ico" data-icon="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"></circle><path d="M15.6 15.6 21 21" stroke-width="3"></path><path d="M7.7 9.4a3.1 3.1 0 0 1 2.3-2.2" stroke-width="1.7" opacity=".55"></path></svg></span>
+          <input id="qsInput" type="text" maxlength="32" autocomplete="off" placeholder="Suche nach Video Titel, Video Nummer, Spielnamen oder Tags">
+        </div>
+        <button class="qs-adv" id="qsAdv" type="button">Erweiterte Suche</button>
+      </div>
+      <div class="qs-body" id="qsBody">
+        <div class="qs-empty">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"></circle><path d="M15.6 15.6 21 21" stroke-width="3"></path><path d="M7.7 9.4a3.1 3.1 0 0 1 2.3-2.2" stroke-width="1.7" opacity=".55"></path></svg>
+          <h3>Hier findest du vieles,<br>aber nicht den Heiligen Gral</h3>
+          <p>Suchbegriff muss mindestens 3 Zeichen lang und maximal 32 Zeichen lang sein.</p>
+          <p>Wenn du nach Tags filtern oder Ergebnisse sortieren möchtest, kannst du die <a data-qs-adv="">Erweiterte Suche</a> verwenden.</p>
+        </div></div>
+    </div>
+  </div>
+
+  <dialog id="editDialog">
+    <h3>✏️ Video bearbeiten</h3>
+    <form class="login-stack" id="editVideoForm">
+      <input type="hidden" id="editId">
+      <label class="meta">Titel</label>
+      <input id="editTitle" required="">
+      <label class="meta">Spiel / Kategorie</label>
+      <input id="editGame" required="">
+      <label class="meta">Typ</label>
+      <select id="editType">
+        <option value="letsplay">Let's Play</option>
+        <option value="vod">Stream (VOD)</option>
+      </select>
+      <label class="meta">Folge # (optional)</label>
+      <input id="editEpisode" type="number" min="1">
+      <label class="meta">Datum</label>
+      <input id="editDate" type="date" required="">
+      <label class="meta">YouTube-ID oder Link</label>
+      <input id="editYoutube">
+      <label class="meta">Tags (Komma-getrennt)</label>
+      <input id="editTags">
+      <label class="meta">VOD-Kapitel (z. B. 00:00 Start|15:30 Basis)</label>
+      <input id="editChapters">
+      <label class="meta">Beschreibung</label>
+      <textarea id="editNotes" rows="3"></textarea>
+      <div class="player-actions">
+        <button class="btn-secondary" type="submit">Speichern</button>
+        <button class="btn-ghost" type="button" id="editCancelBtn">Abbrechen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="loginDialog">
+    <h3>Account wechseln</h3>
+    <div id="viewerView" class="login-stack" style="display: none;">
+      <p class="meta">Du bist aktuell als <strong>Zuschauer</strong> angemeldet.</p>
+      <input type="password" id="ownerPassInput" placeholder="Besitzer-Passwort">
+      <div class="login-error" id="loginError" style="display: none;">Falsches Passwort.</div>
+      <div class="player-actions">
+        <button class="btn-secondary" id="loginSubmitBtn" type="button">Als Besitzer anmelden</button>
+        <button class="btn-ghost" id="loginCancelBtn" type="button">Abbrechen</button>
+      </div>
+    </div>
+    <div id="ownerView" class="login-stack" style="display: flex;">
+      <p class="meta">Du bist als <strong>Besitzer</strong> angemeldet.</p>
+      <div class="player-actions">
+        <button class="btn-primary" id="logoutBtn" type="button">Abmelden (zu Zuschauer)</button>
+        <button class="btn-ghost" id="ownerCloseBtn" type="button">Schließen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+
+    /* ===== Eigene Icons (SVG, übernehmen die Textfarbe) ===== */
+    const _svg = (body, fill = false) => `<svg class="ico${fill ? " ico-fill" : ""}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+    const ICON = {
+      search: _svg('<circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.6 15.6 21 21" stroke-width="3"/><path d="M7.7 9.4a3.1 3.1 0 0 1 2.3-2.2" stroke-width="1.7" opacity=".55"/>'),
+      bookmark: _svg('<path d="M6.2 3.5h11.6a1 1 0 0 1 1 1V21L12 16.6 5.2 21V4.5a1 1 0 0 1 1-1z"/>'),
+      user: _svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),
+      crown: _svg('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/>'),
+      play: _svg('<path d="M7 4.5v15l13-7.5z"/>', true),
+      stream: _svg('<circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>'),
+      gamepad: _svg('<path d="M7 7h10a5 5 0 0 1 4.9 4.1l.7 4.3a2.6 2.6 0 0 1-4.6 2l-2-2.9H8L6 17.4a2.6 2.6 0 0 1-4.6-2l.7-4.3A5 5 0 0 1 7 7z"/><path d="M8 10v4M6 12h4"/><circle cx="16" cy="11" r=".9" fill="currentColor"/><circle cx="18" cy="13" r=".9" fill="currentColor"/>'),
+      list: _svg('<path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.1" fill="currentColor"/><circle cx="4" cy="12" r="1.1" fill="currentColor"/><circle cx="4" cy="18" r="1.1" fill="currentColor"/>'),
+      heart: _svg('<path d="M12 20.5S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20.5 12 20.5z"/>', true),
+      close: _svg('<path d="M6 6l12 12M18 6L6 18" stroke-width="3"/>')
+    };
+    document.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = ICON[el.dataset.icon] || ""; });
+    const OWNER_PASSWORD = "galaxy2026";
+    const ROLE_KEY = "galaxytv_role_v1";
+    const STORAGE_KEY = "galaxytv_videos_v3";
+    const FAV_KEY = "galaxytv_favs_v1";
+    const LAST_KEY = "galaxytv_last_v1";
+    const DB_NAME = "galaxytv_local_videos_db";
+    const STORE_NAME = "videos";
+
+    const DEFAULT_VIDEOS = [
+  {
+    "id": "1797793318871",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 15,
+    "badge": "FOLGE #15",
+    "title": "Wir sabotieren Jokers Kontrollraum | Batman: Arkham Asylum #15",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-12-20",
+    "youtubeId": "ThzjWVFRya0",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777956695",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Auf in den Endspurt! | Amnesia: The Bunker #7",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-12-18",
+    "youtubeId": "vIMidbBZiP0",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777923000",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Ich Habe Das Gefühl das das Monster Immer Schlauer wird | Amnesia: The Bunker #6",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-12-14",
+    "youtubeId": "6Wap0_VOku0",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777901174",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Erkunden-Verstecken-Weglaufen I Amnesia: The Bunker #5",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-12-10",
+    "youtubeId": "zgw6s8yXxD4",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777871895",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Das Nest in der Kapelle & Der MG-Bunker | Amnesia: The Bunker #4",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-12-06",
+    "youtubeId": "6lfHNcnNFWQ",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777847127",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Ich Bin Nicht Der Einzige Mensch Hier Unten | Amnesia: The Bunker #3",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-12-02",
+    "youtubeId": "uZTCBFOBx4o",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777823070",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Die Erste Begegnung mit dem Monster | Amnesia: The Bunker #2",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-11-28",
+    "youtubeId": "e6lyYqHOUbM",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777474799",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Eingesperrt im Bunker aber ich bin nicht alleine | Amnesia: The Bunker #1",
+    "game": "Amnesia: The Bunker",
+    "date": "2026-11-24",
+    "youtubeId": "q8fstwors6Y",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777368966",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 14,
+    "badge": "FOLGE #14",
+    "title": "Killer Crocs Abwasserkanäle & Die Sporensuche | Batman: Arkham Asylum #14",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-12-16",
+    "youtubeId": "2kAjI-h8yRQ",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777341093",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 13,
+    "badge": "FOLGE #13",
+    "title": "Scarecrows Albtraum & Jokers Fake-Intro | Batman: Arkham Asylum #13",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-12-12",
+    "youtubeId": "MaKcBjpBq4U",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777312717",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 12,
+    "badge": "FOLGE #12",
+    "title": "Die Tödliche Pflanzeninvasion | Batman: Arkham Asylum #12",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-12-08",
+    "youtubeId": "_Z4zJjtRDsM",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777288893",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 11,
+    "badge": "FOLGE #11",
+    "title": "Titan-Monster & Poison Ivy | Batman: Arkham Asylum #11",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-12-04",
+    "youtubeId": "gvCZ227_2xU",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777119581",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 10,
+    "badge": "FOLGE #10",
+    "title": "Auf dem Weg ins Geheime Labor | Batman: Arkham Asylum #10",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-30",
+    "youtubeId": "pV-MYuuu0yA",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777080093",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Wettlauf Gegen die Zeit bei Harley Quinn | Batman: Arkham Asylum #09",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-26",
+    "youtubeId": "rIAUiGk_8eo",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797777016020",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Harley Quinns Tödliche Überraschung | Batman: Arkham Asylum #08",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-22",
+    "youtubeId": "vcSuhHzplB0",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776802611",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Gefangen in Batmans Schlimmstem Albtraum | Batman: Arkham Asylum #07",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-18",
+    "youtubeId": "t-3ZCVH5el0",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776692356",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Sniper im Visier & Das Arkham-Herrenhaus | Batman: Arkham Asylum #06",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-11",
+    "youtubeId": "HIwogQUgE3A",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776640028",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Banes Fall & Die Batcave | Batman: Arkham Asylum #05",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-06",
+    "youtubeId": "6AEF40PAp0g",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776615172",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Scarecrows Albtraum & Banes Erwachen | Batman: Arkham Asylum #04",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-11-02",
+    "youtubeId": "yRqOM-SdZGE",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776587069",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Gordons Fährte Aufnehmen | Batman: Arkham Asylum #03",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-10-29",
+    "youtubeId": "wMEQfnG7MTA",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776561566",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Tödliches Giftgas und kein Entkommen | Batman: Arkham Asylum #02",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-10-25",
+    "youtubeId": "oaoZgRonKjM",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776524934",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Willkommen in der Hölle von Gotham | Batman: Arkham Asylum #01",
+    "game": "Batman: Arkham Asylum",
+    "date": "2026-10-21",
+    "youtubeId": "TyzbskwbbsE",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776181284",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Die Wahrheit Über Kates Tod | Contradiction: Spot the Liar! #8 [ENDE]",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-11-20",
+    "youtubeId": "67Bvb0f8vAk",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776139907",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Das Ritual & Der 500£ Scheck | Contradiction: Spot the Liar! #7",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-11-16",
+    "youtubeId": "lv5eGwsIH3A",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776112827",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Simons Geständnis Ändert Alles | Contradiction: Spot the Liar! #6",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-11-09",
+    "youtubeId": "K2xSCdNuoLc",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776060019",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Wird in Atlas Wirklich an den Teufel Geglaubt? | Contradiction: Spot the Liar! #5",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-11-04",
+    "youtubeId": "D8Ku1uYSEos",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797776026378",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Wer ist hier der Wahre Lügner? | Contradiction: Spot the Liar! #4",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-10-31",
+    "youtubeId": "cEA8w7rgw3U",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775986099",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Atlas Ist noch Viel Dunkler Als du Denkst! | Contradiction: Spot the Liar! #3",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-10-27",
+    "youtubeId": "H6dUCVQLlvE",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775940539",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Die sind alle soooo Verdächtig! | Contradiction: Spot the Liar! #2",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-10-23",
+    "youtubeId": "ZuqG702exPc",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775802068",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Wir müssen einen Mord Aufklären | Contradiction: Spot the Liar! #1",
+    "game": "Contradiction: Spot the Liar!",
+    "date": "2026-10-19",
+    "youtubeId": "KKS13O6w524",
+    "tags": [
+      "Story"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775676914",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Happy Birthday To You! | Escape the Backrooms #07",
+    "game": "Escape the Backrooms",
+    "date": "2026-09-25",
+    "youtubeId": "t81vqCTUJEM",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775650748",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Mein Neues Hass Level | Escape the Backrooms #06",
+    "game": "Escape the Backrooms",
+    "date": "2026-09-21",
+    "youtubeId": "9f5ZkRBvyd8",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775590509",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Willkommen zu At Dead of Night 2! | Escape the Backrooms #05",
+    "game": "Escape the Backrooms",
+    "date": "2026-09-15",
+    "youtubeId": "A-G39ZUSj0U",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775548154",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "You are an Idiot! | Escape the Backrooms #04",
+    "game": "Escape the Backrooms",
+    "date": "2026-09-11",
+    "youtubeId": "MYTwjD1R2vY",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775322618",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Wuff Wuff! Ich bin ein (Komischer) Hund! | Escape the Backrooms #03",
+    "game": "Escape the Backrooms",
+    "date": "2026-09-07",
+    "youtubeId": "0Tuq6O-xLfM",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775269289",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Die Kacke wird immer Gruseliger :( | Escape the Backrooms #02",
+    "game": "Escape the Backrooms",
+    "date": "2026-09-03",
+    "youtubeId": "Q9v870i1xB8",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797775227702",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Ein Angsthase will den Backrooms Entkommen | Escape the Backrooms #01",
+    "game": "Escape the Backrooms",
+    "date": "2026-08-27",
+    "youtubeId": "lfYxhxxK90c",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774829521",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 13,
+    "badge": "FOLGE #13",
+    "title": "Diese Zombies Lassen mich nicht in Ruhe | VEIN #13 (Vorerst Ende)",
+    "game": "VEIN",
+    "date": "2026-09-27",
+    "youtubeId": "5HJ6kR6UY0E",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774802448",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 12,
+    "badge": "FOLGE #12",
+    "title": "Der Erste Zombie Raid und ich Hasse es | VEIN #12",
+    "game": "VEIN",
+    "date": "2026-09-23",
+    "youtubeId": "Amg366w-570",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774772801",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 11,
+    "badge": "FOLGE #11",
+    "title": "Besuch von Neben an | VEIN #11",
+    "game": "VEIN",
+    "date": "2026-09-18",
+    "youtubeId": "SDEYGjuYQIU",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774736969",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 10,
+    "badge": "FOLGE #10",
+    "title": "Die Garage Wird Immer Gemütlicher Feat. OhnePixel | VEIN #10",
+    "game": "VEIN",
+    "date": "2026-09-13",
+    "youtubeId": "vUkVMLD08RY",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774703121",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Vom Keller bis zum Dach: Leergeräumt! | VEIN #09",
+    "game": "VEIN",
+    "date": "2026-09-09",
+    "youtubeId": "2i_RjY4g3b4",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774665825",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Das war so nicht geplant... | VEIN #08",
+    "game": "VEIN",
+    "date": "2026-09-05",
+    "youtubeId": "Z1kNCLdih4Y",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774622512",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Der Abriss Dienst Kommt! | VEIN #07",
+    "game": "VEIN",
+    "date": "2026-08-29",
+    "youtubeId": "Yh2Bx8qCOiE",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774550984",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Klein aber Fein | VEIN #06",
+    "game": "VEIN",
+    "date": "2026-08-23",
+    "youtubeId": "eZlxMLC9lPs",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774492136",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Besuch von den Untoten | VEIN #05",
+    "game": "VEIN",
+    "date": "2026-08-18",
+    "youtubeId": "8LuP7JFYpzQ",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774460536",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Blinder Passagier | VEIN #04",
+    "game": "VEIN",
+    "date": "2026-08-16",
+    "youtubeId": "JLw8iBk4qXk",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774423256",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Unser erstes Auto oder so | VEIN #03",
+    "game": "VEIN",
+    "date": "2026-08-14",
+    "youtubeId": "nrvJEmNIK4g",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774374632",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Die Erste Starter Base | VEIN #02",
+    "game": "VEIN",
+    "date": "2026-08-11",
+    "youtubeId": "muMicud0mNk",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774318680",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Ich Versuche mich Selber zu Retten | VEIN #01",
+    "game": "VEIN",
+    "date": "2026-08-09",
+    "youtubeId": "l3-O8b4oOI8",
+    "tags": [
+      "Survival"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797774001344",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Drei Androiden Gegen Die Welt I Detroit: Become Human #1",
+    "game": "Detroit: Become Human",
+    "date": "2026-07-11",
+    "youtubeId": "xOPfoTcYtOU",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773914455",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Neue Räume & Die Erste Animatronic | Killer in Purple 2 #02",
+    "game": "Killer in Purple 2",
+    "date": "2026-11-13",
+    "youtubeId": "mNyK0B7nyV8",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773864031",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Meine Eigene Pizzeria des Grauens | Killer in Purple 2 #01",
+    "game": "Killer in Purple 2",
+    "date": "2026-06-02",
+    "youtubeId": "M49nll-pOVU",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773758431",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Das Ende Der Reise I Space Craft Beta (2/2) (Angespielt)",
+    "game": "Space Craft Beta",
+    "date": "2026-06-17",
+    "youtubeId": "O0Ee6-RT0_g",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773732048",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Fliegen wir mal etwas Rum I Space Craft Beta (1/2) (Angespielt)",
+    "game": "Space Craft Beta",
+    "date": "2026-05-31",
+    "youtubeId": "xLKMoaHjL4w",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773501976",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 16,
+    "badge": "FOLGE #16",
+    "title": "Alle Tod und ich habe meine Ruhe (ENDE fast) I Crime Scene Cleaner #16",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-07-05",
+    "youtubeId": "2Ghd5z2s0MI",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773476854",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 15,
+    "badge": "FOLGE #15",
+    "title": "Die Letzten Leichen I Crime Scene Cleaner #15",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-07-01",
+    "youtubeId": "hRdO4lUjlG4",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773454454",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 14,
+    "badge": "FOLGE #14",
+    "title": "Auf in die Letzte Runde I Crime Scene Cleaner #14",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-06-25",
+    "youtubeId": "ZFkYFyWp4QQ",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773425366",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 13,
+    "badge": "FOLGE #13",
+    "title": "Ok Was zur ... I Crime Scene Cleaner #13",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-06-19",
+    "youtubeId": "fSyj8mfWgT4",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773388718",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 12,
+    "badge": "FOLGE #12",
+    "title": "Der Große Weinkeller I Crime Scene Cleaner #12",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-06-04",
+    "youtubeId": "E2VeEW4HmZk",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773350710",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 11,
+    "badge": "FOLGE #11",
+    "title": "Schöne Terrasse! I Crime Scene Cleaner #11",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-30",
+    "youtubeId": "pKEdKY-2ne4",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773323038",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 10,
+    "badge": "FOLGE #10",
+    "title": "Luxus Villa und dann nicht mal Verteidigungen haben I Crime Scene Cleaner #10",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-28",
+    "youtubeId": "RDAB2s9qr1M",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773296286",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Wollen Sie auch aufgespießt werden? I Crime Scene Cleaner #9",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-18",
+    "youtubeId": "5U80xAM3GVU",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773267550",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Coole Entspannungs Räume... I Crime Scene Cleaner #8",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-16",
+    "youtubeId": "pJjSqe-db_o",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773232950",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Yoga Machen mit KI I Crime Scene Cleaner #7",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-14",
+    "youtubeId": "a5di--skKII",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773202670",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Nächster Halt KI Killer Resort I Crime Scene Cleaner #6",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-12",
+    "youtubeId": "j7WtHRciagQ",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773162014",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Groß Putzt Ende... Oder? I Crime Scene Cleaner #5",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-10",
+    "youtubeId": "N3fGnsLQazQ",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797773141045",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Überall nur Leichen I Crime Scene Cleaner #4",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-09",
+    "youtubeId": "Xs_EtESG9No",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772915301",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Lass Mal Boxen! I Crime Scene Cleaner #3",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-08",
+    "youtubeId": "MKUqp1mSp0c",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772887093",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Zurück aus der Rente und direkt Groß Putzt! I Crime Scene Cleaner #2",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-07",
+    "youtubeId": "agvzAwywGOo",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772838014",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Ach Erinnerungen... I Crime Scene Cleaner #1",
+    "game": "Crime Scene Cleaner",
+    "date": "2026-05-06",
+    "youtubeId": "2mmqTiULY14",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772586093",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Ich Lebe in Diesem Wald Nicht Alleine...",
+    "game": "Horror",
+    "date": "2026-09-01",
+    "youtubeId": "ol4XZKtBkUU",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772528781",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Dieses Parkhaus ist nicht Normal...",
+    "game": "Horror",
+    "date": "2026-08-25",
+    "youtubeId": "LDXxGlTewBY",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772501829",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "At Dead Of Night [Full Game + Extreme Mode]",
+    "game": "Horror",
+    "date": "2026-08-22",
+    "youtubeId": "616Ze6CseNA",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772406253",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Your Happy Place.AVI",
+    "game": "Horror",
+    "date": "2026-08-21",
+    "youtubeId": "gN0YxFejv2U",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772314340",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Ich Spiele Alle Teile in Poppy Playtime 1-4 Tag 2",
+    "game": "Horror",
+    "date": "2026-02-16",
+    "youtubeId": "k81QTrHM4II",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772260876",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Ich Spiele Alle Teile in Poppy Playtime 1-4 Tag 1 Teil 2",
+    "game": "Horror",
+    "date": "2026-02-15",
+    "youtubeId": "6BjlYQ4Kzc4",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772210276",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Ich Spiele Alle Teile in Poppy Playtime 1-4 Tag 1 Teil 1",
+    "game": "Horror",
+    "date": "2026-02-14",
+    "youtubeId": "6zoCgulMeTw",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772124100",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Sie kommen Nach Mir! I Welcome to the Game 3 Demo",
+    "game": "Horror",
+    "date": "2026-01-27",
+    "youtubeId": "YTz3dK8yrc8",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797772060046",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Der Fnaf Simulator",
+    "game": "Horror",
+    "date": "2026-01-03",
+    "youtubeId": "RYFLj0XLRqQ",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797727046033",
+    "sourceType": "youtube",
+    "type": "vod",
+    "badge": "NEU",
+    "title": "Freestyle Freestyle",
+    "game": "Live Streams",
+    "date": "2026-12-18",
+    "youtubeId": "yHlpTeiyzZQ",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726922745",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 12,
+    "badge": "FOLGE #12",
+    "title": "Mr X Hat es Drauf!  (ENDE) I Resident Evil 2 #12",
+    "game": "Resident Evil 2",
+    "date": "2026-05-03",
+    "youtubeId": "vSN4Q5I5MFA",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726896297",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 11,
+    "badge": "FOLGE #11",
+    "title": "Das Letzte Mal kämpfen wir gegen William I Resident Evil 2 #11",
+    "game": "Resident Evil 2",
+    "date": "2026-05-02",
+    "youtubeId": "jg3Qq25YlvM",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726841160",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 10,
+    "badge": "FOLGE #10",
+    "title": "Investigation bei Umbrella! I Resident Evil 2 #10",
+    "game": "Resident Evil 2",
+    "date": "2026-04-12",
+    "youtubeId": "YD9uuHb1l44",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726809537",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Auf zu Umbrella! I Resident Evil 2 #9",
+    "game": "Resident Evil 2",
+    "date": "2026-04-11",
+    "youtubeId": "qqTXVP33cVY",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726783906",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Hier Unten ist es nicht angenehm! I Resident Evil 2 #8",
+    "game": "Resident Evil 2",
+    "date": "2026-04-10",
+    "youtubeId": "rezcCjKuD94",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726740761",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Rätsel bis sie mir aus den Ohren kommen! I Resident Evil 2 #7",
+    "game": "Resident Evil 2",
+    "date": "2026-04-08",
+    "youtubeId": "8iVcSSOviPE",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726693904",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Heute auf dem Menü: Leon S. Kennedy I Resident Evil 2 #6",
+    "game": "Resident Evil 2",
+    "date": "2026-04-07",
+    "youtubeId": "HhT12rlpMko",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726662434",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Zurück Bei den Zombies! I Resident Evil 2 #5",
+    "game": "Resident Evil 2",
+    "date": "2026-04-06",
+    "youtubeId": "P6iCkBQq1Lo",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726617344",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Der Erste Boss Fight I Resident Evil 2 #4",
+    "game": "Resident Evil 2",
+    "date": "2026-01-19",
+    "youtubeId": "n6VPzpmS-dk",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726191592",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Vielleicht die Letzte Erkundungs Tour in der Station I Resident Evil 2 #3",
+    "game": "Resident Evil 2",
+    "date": "2026-01-15",
+    "youtubeId": "5OkO2zjt3iM",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726087143",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Aufräumen In Der Polizei Station! I Resident Evil 2 #2",
+    "game": "Resident Evil 2",
+    "date": "2026-01-13",
+    "youtubeId": "gIM55PRydNI",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797726008986",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Ich Versuche die Welt zu Retten... Oh Zu Spät I Resident Evil 2 #1",
+    "game": "Resident Evil 2",
+    "date": "2026-01-11",
+    "youtubeId": "PGwDjg_y1dA",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725537494",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 19,
+    "badge": "FOLGE #19",
+    "title": "Testen wir mal die \"Neuen\" Killer an | Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2026-10-01",
+    "youtubeId": "Wqm4UArhINg",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725458166",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 18,
+    "badge": "FOLGE #18",
+    "title": "Die Letzten Runden fürs Erste... I Dead by Daylight World Cup 2026 #11 (ENDE für Jetzt)",
+    "game": "Dead by Daylight",
+    "date": "2026-08-01",
+    "youtubeId": "M0Vez2o0Ayg",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725405399",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 17,
+    "badge": "FOLGE #17",
+    "title": "Die Schlechtesten Runden bisher I Dead by Daylight World Cup 2026 #10",
+    "game": "Dead by Daylight",
+    "date": "2026-07-09",
+    "youtubeId": "Px2wYbHyye8",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725366022",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 16,
+    "badge": "FOLGE #16",
+    "title": "Die Chaos Folge I Dead by Daylight World Cup 2026 #9",
+    "game": "Dead by Daylight",
+    "date": "2026-07-03",
+    "youtubeId": "acG5D3UgmuI",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725325125",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 15,
+    "badge": "FOLGE #15",
+    "title": "Was ist den Heut nur wieder los? I Dead by Daylight World Cup 2026 #8",
+    "game": "Dead by Daylight",
+    "date": "2026-06-27",
+    "youtubeId": "Da19vtYcA9g",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725276942",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 14,
+    "badge": "FOLGE #14",
+    "title": "Ich gegen ein Bully Squad I Dead by Daylight World Cup 2026 #7",
+    "game": "Dead by Daylight",
+    "date": "2026-06-21",
+    "youtubeId": "3o2-TcT2k3E",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725219078",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 13,
+    "badge": "FOLGE #13",
+    "title": "Dead by Daylight World Cup 2026 #6",
+    "game": "Dead by Daylight",
+    "date": "2026-05-29",
+    "youtubeId": "3kjSZzDlElM",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725174486",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 12,
+    "badge": "FOLGE #12",
+    "title": "Jason React auf Power und etc.! I Dead by Daylight PTB 10.0.0",
+    "game": "Dead by Daylight",
+    "date": "2026-05-27",
+    "youtubeId": "RzIF8cHW6mg",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797725083078",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 11,
+    "badge": "FOLGE #11",
+    "title": "Dead by Daylight World Cup 2026 #5",
+    "game": "Dead by Daylight",
+    "date": "2026-05-26",
+    "youtubeId": "lsYT7B9p2BY",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724988854",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 10,
+    "badge": "FOLGE #10",
+    "title": "Kurze Katzen Unterbrechung I Dead by Daylight World Cup 2026 #4",
+    "game": "Dead by Daylight",
+    "date": "2026-05-17",
+    "youtubeId": "RgQTdllkkjI",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724958830",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Ich gegen ein Twitch Girl? I Dead by Daylight World Cup 2026 #3",
+    "game": "Dead by Daylight",
+    "date": "2026-05-15",
+    "youtubeId": "z0tI14SuZE0",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724925214",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Der erste Schlechte Run I Dead by Daylight World Cup 2026 #2",
+    "game": "Dead by Daylight",
+    "date": "2026-05-13",
+    "youtubeId": "TBFo5bVOh5M",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724847182",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Der DBD World Cup 2026? I Dead by Daylight World Cup 2026 #1",
+    "game": "Dead by Daylight",
+    "date": "2026-05-11",
+    "youtubeId": "UV5sJpKEaWI",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724542061",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Ich Spiele Alle Killer Teil 7 I Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2026-04-09",
+    "youtubeId": "hvY1kxfLa38",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724500876",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Das Neue Update in Dead by Daylight (Update 9.5.0) I Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2026-03-18",
+    "youtubeId": "Gj1uNPJP64Y",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724261132",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Ich Spiele Alle Killer Teil 3 I Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2026-01-03",
+    "youtubeId": "3M5VBxnFdPA",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724231500",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Ich Spiele Alle Killer Teil 2 I Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2026-01-01",
+    "youtubeId": "S_rd7UbuK5g",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724178092",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Dead by Daylight Verliert ein sehr cooles Chapter I Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2025-12-30",
+    "youtubeId": "8mp7n-z_iwo",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797724133920",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Ich Spiele Alle Killer Teil 1 I Dead by Daylight",
+    "game": "Dead by Daylight",
+    "date": "2025-12-30",
+    "youtubeId": "jug3Y6x8ktY",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723708355",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 11,
+    "badge": "FOLGE #11",
+    "title": "Bin mal kurz Unterwegs I Subnautica #11",
+    "game": "Subnautica",
+    "date": "2026-04-08",
+    "youtubeId": "1Ovcrt8LyrU",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723679923",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 10,
+    "badge": "FOLGE #10",
+    "title": "Heute mal tief Unterwegs I Subnautica #10",
+    "game": "Subnautica",
+    "date": "2026-04-07",
+    "youtubeId": "xHedlhOyd-I",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723608051",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 9,
+    "badge": "FOLGE #09",
+    "title": "Ohne Kommentar durchs Wasser! I Subnautica #9",
+    "game": "Subnautica",
+    "date": "2026-04-06",
+    "youtubeId": "3LRcAZJWQ6s",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723560555",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 8,
+    "badge": "FOLGE #08",
+    "title": "Mit Rückenschmerzen durch das Wasser I Subnautica #8",
+    "game": "Subnautica",
+    "date": "2026-01-18",
+    "youtubeId": "qwxG2b7JfU4",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723526515",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 7,
+    "badge": "FOLGE #07",
+    "title": "Zeit Die Insel zu Verlassen! oder?... I Subnautica #7",
+    "game": "Subnautica",
+    "date": "2026-01-14",
+    "youtubeId": "oHw2g25TZu8",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723408027",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 6,
+    "badge": "FOLGE #06",
+    "title": "Der Beginn Der Basis I Subnautica #6",
+    "game": "Subnautica",
+    "date": "2026-01-12",
+    "youtubeId": "XVUuWJywWUk",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723381835",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 5,
+    "badge": "FOLGE #05",
+    "title": "Kurzer Besuch auf einer Insel I Subnautica #5",
+    "game": "Subnautica",
+    "date": "2026-01-10",
+    "youtubeId": "rj2v8404oCo",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723327043",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 4,
+    "badge": "FOLGE #04",
+    "title": "Kurzer Besuch bei der Aurora und dann Fahren fahren fahren I Subnautica #4",
+    "game": "Subnautica",
+    "date": "2026-01-08",
+    "youtubeId": "PyQ8K5w1HPA",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723297683",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Unsere Erste Seemotte! I Subnautica #3",
+    "game": "Subnautica",
+    "date": "2026-01-07",
+    "youtubeId": "XznjlqqUzgw",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723260979",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Erkunden-Suchen-Erkunden I Subnautica #2",
+    "game": "Subnautica",
+    "date": "2026-01-06",
+    "youtubeId": "BkhbjPUrvs0",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723205066",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "Ich Hoffe du kannst gut Tauchen! I Subnautica #1",
+    "game": "Subnautica",
+    "date": "2026-01-05",
+    "youtubeId": "aY0c9TjDDj0",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723056730",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 3,
+    "badge": "FOLGE #03",
+    "title": "Ich Komm dich Holen! I Choo Choo Charles #3",
+    "game": "Choo-Choo Charles",
+    "date": "2026-01-06",
+    "youtubeId": "jDme_wxI7ig",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797723017402",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 1,
+    "badge": "FOLGE #01",
+    "title": "CHOO CHOO Alle Einsteigen! I Choo-Choo Charles #1",
+    "game": "Choo-Choo Charles",
+    "date": "2026-01-04",
+    "youtubeId": "MCyay4SDy5w",
+    "tags": [],
+    "notes": "",
+    "chapters": []
+  },
+  {
+    "id": "1797722384297",
+    "sourceType": "youtube",
+    "type": "letsplay",
+    "episode": 2,
+    "badge": "FOLGE #02",
+    "title": "Zeit Für die Erkundung! I Choo-Choo Charles #2",
+    "game": "Choo-Choo Charles",
+    "date": "2026-01-05",
+    "youtubeId": "60-sFMXjh68",
+    "tags": [
+      "Horror"
+    ],
+    "notes": "",
+    "chapters": []
+  }
+];
+
+    /* ===== Fehlende State-Variablen, DOM-Referenzen & Login-Logik ===== */
+    let currentView = "all";
+    let currentTag = "all";
+    let selectedPlaylist = null;
+    let currentVideoId = null;
+    let activeObjectUrl = null;
+    let formType = "letsplay";
+    let selectedUploadFile = null;
+    let isOwner = localStorage.getItem(ROLE_KEY) === "owner";
+
+    const editDialog = document.getElementById("editDialog");
+    const loginDialog = document.getElementById("loginDialog");
+    const playerBox = document.getElementById("playerBox");
+    const mainPlayer = document.getElementById("mainPlayer");
+    const localPlayer = document.getElementById("localPlayer");
+    const vodGrid = document.getElementById("vodGrid");
+    const lpGrid = document.getElementById("lpGrid");
+    const playlistGrid = document.getElementById("playlistGrid");
+    const categoriesGrid = document.getElementById("categoriesGrid");
+    const gameFilter = document.getElementById("gameFilter");
+    const sortSelect = document.getElementById("sortSelect");
+    const searchInput = document.getElementById("searchInput");
+    const inpUrl = document.getElementById("inpUrl");
+    const inpGame = document.getElementById("inpGame");
+    const inpEpisode = document.getElementById("inpEpisode");
+    const inpDate = document.getElementById("inpDate");
+    const backToPlaylistsBtn = document.getElementById("backToPlaylistsBtn");
+
+    function normalizeGameName(name) {
+      return String(name || "").trim().replace(/\s+/g, " ");
+    }
+
+    function gameKey(name) {
+      return normalizeGameName(name).toLowerCase();
+    }
+
+    function applyRole() {
+      document.body.classList.toggle("is-owner", isOwner);
+      const accBtn = document.getElementById("accountBtn");
+      if (accBtn) {
+        accBtn.innerHTML = isOwner
+          ? `${ICON.crown} Besitzer`
+          : `${ICON.user} Gast`;
+      }
+      const viewerView = document.getElementById("viewerView");
+      const ownerView = document.getElementById("ownerView");
+      if (viewerView && ownerView) {
+        viewerView.style.display = isOwner ? "none" : "flex";
+        ownerView.style.display = isOwner ? "flex" : "none";
+      }
+    }
+
+    document.getElementById("accountBtn")?.addEventListener("click", () => {
+      applyRole();
+      const err = document.getElementById("loginError");
+      const pass = document.getElementById("ownerPassInput");
+      if (err) err.style.display = "none";
+      if (pass) pass.value = "";
+      loginDialog?.showModal();
+    });
+
+    document.getElementById("loginSubmitBtn")?.addEventListener("click", () => {
+      const pass = document.getElementById("ownerPassInput")?.value || "";
+      const err = document.getElementById("loginError");
+      if (pass === OWNER_PASSWORD) {
+        isOwner = true;
+        localStorage.setItem(ROLE_KEY, "owner");
+        applyRole();
+        loginDialog?.close();
+        renderCatalog();
+      } else if (err) {
+        err.style.display = "block";
+      }
+    });
+
+    document.getElementById("loginCancelBtn")?.addEventListener("click", () => loginDialog?.close());
+    document.getElementById("ownerCloseBtn")?.addEventListener("click", () => loginDialog?.close());
+    document.getElementById("logoutBtn")?.addEventListener("click", () => {
+      isOwner = false;
+      localStorage.setItem(ROLE_KEY, "viewer");
+      applyRole();
+      loginDialog?.close();
+      renderCatalog();
+    });
+
+    /* ===== IndexedDB für lokale Videos ===== */
+    function openVideoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalBlob(id, blob) {
+      const db = await openVideoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(blob, String(id));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getLocalBlob(id) {
+      const db = await openVideoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(String(id));
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /* ===== Repariertes loadVideos() & Favoriten ===== */
+    function loadVideos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_VIDEOS];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return [...DEFAULT_VIDEOS];
+        return parsed.map(v => ({ ...v, game: normalizeGameName(v.game) }));
+      } catch {
+        return [...DEFAULT_VIDEOS];
+      }
+    }
+
+    function loadFavs() {
+      try {
+        const raw = localStorage.getItem(FAV_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    let videos = loadVideos();
+    let favorites = loadFavs();
+    applyRole();
+
+    function saveVideos() { localStorage.setItem(STORAGE_KEY, JSON.stringify(videos)); }
+
+    function extractYoutubeId(input) {
+      const s = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const match = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : "";
+    }
+
+    function extractEpisodeNumber(v) {
+      if (v.episode && Number(v.episode) > 0) return Number(v.episode);
+      const m = (v.title || "").match(/#(\d+)/);
+      return m ? Number(m[1]) : 9999;
+    }
+
+    function nextEpisodeForGame(gameName) {
+      const key = gameKey(gameName);
+      const nums = videos
+        .filter(v => v.type !== "vod" && gameKey(v.game) === key)
+        .map(extractEpisodeNumber)
+        .filter(n => n < 9999);
+      return nums.length ? Math.max(...nums) + 1 : 1;
+    }
+
+    function sortEpisodesAscending(list) {
+      return [...list].sort((a, b) => {
+        const ea = extractEpisodeNumber(a);
+        const eb = extractEpisodeNumber(b);
+        if (ea !== eb) return ea - eb;
+        return a.date.localeCompare(b.date);
+      });
+    }
+
+    function sortByMode(list, mode) {
+      const copy = [...list];
+      if (mode === "newest") return copy.sort((a, b) => b.date.localeCompare(a.date));
+      if (mode === "oldest") return copy.sort((a, b) => a.date.localeCompare(b.date));
+      if (mode === "title") return copy.sort((a, b) => a.title.localeCompare(b.title, "de"));
+      return copy;
+    }
+
+    function parseChapters(raw) {
+      if (!raw) return [];
+      return raw.split("|").map(part => {
+        const m = part.trim().match(/^(\d{1,2}):(\d{2})\s+(.+)$/);
+        if (!m) return null;
+        return { seconds: Number(m[1]) * 60 + Number(m[2]), label: m[3].trim() };
+      }).filter(Boolean);
+    }
+
+    function formatChaptersInput(chapters) {
+      if (!Array.isArray(chapters) || !chapters.length) return "";
+      return chapters.map(ch => {
+        const mm = String(Math.floor(ch.seconds / 60)).padStart(2, "0");
+        const ss = String(ch.seconds % 60).padStart(2, "0");
+        return `${mm}:${ss} ${ch.label}`;
+      }).join("|");
+    }
+
+
+    /* ===== Thumbnail-System: erkennt YouTube-Platzhalter und nimmt Alternativen ===== */
+    const BLANK_PX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    const THUMB_PROBE_CACHE = new Map();
+
+    function probeThumb(id, quality) {
+      const key = id + "/" + quality;
+      if (!THUMB_PROBE_CACHE.has(key)) {
+        THUMB_PROBE_CACHE.set(key, new Promise(resolve => {
+          const im = document.createElement("img");
+          const timer = setTimeout(() => resolve(true), 5000); // keine Antwort -> Browser entscheiden lassen
+          // YouTube liefert für fehlende Bilder ein graues Platzhalterbild (<= 120px breit)
+          im.onload = () => { clearTimeout(timer); resolve(im.naturalWidth > 120); };
+          im.onerror = () => { clearTimeout(timer); resolve(false); };
+          im.src = `https://img.youtube.com/vi/${id}/${quality}.jpg`;
+        }));
+      }
+      return THUMB_PROBE_CACHE.get(key);
+    }
+
+    function thumbIds(vids) {
+      return [...new Set((vids || [])
+        .filter(v => v && v.sourceType !== "local" && v.youtubeId)
+        .map(v => v.youtubeId))].slice(0, 8);
+    }
+
+    async function resolveThumbUrl(vids, preferMax = false) {
+      for (const id of thumbIds(vids)) {
+        const [maxOk, hqOk] = await Promise.all([
+          preferMax ? probeThumb(id, "maxresdefault") : Promise.resolve(false),
+          probeThumb(id, "hqdefault")
+        ]);
+        if (maxOk) return `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+        if (hqOk) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+      }
+      return "";
+    }
+
+    function fallbackThumb(label) {
+      const t = String(label || "GalaxyTV").replace(/[<>&"']/g, " ").slice(0, 26);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2a2f7a"/><stop offset="1" stop-color="#0d1226"/>
+          </linearGradient>
+          <radialGradient id="r" cx="0.8" cy="0.2" r="0.7">
+            <stop offset="0" stop-color="#22d3ee" stop-opacity="0.35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#g)"/><rect width="640" height="360" fill="url(#r)"/>
+        <g transform="translate(272 96) scale(4)" fill="none" stroke="#cfc4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 4.1l.7 4.3a2.6 2.6 0 0 1-4.6 2l-2-2.9H8L6 17.4a2.6 2.6 0 0 1-4.6-2l.7-4.3A5 5 0 0 1 7 7z"/><path d="M8 10v4M6 12h4"/></g>
+        <text x="320" y="240" font-size="30" font-weight="800" text-anchor="middle" fill="#f3f6ff" font-family="system-ui,sans-serif">${t}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // Für Einzel-Thumbnails: Platzhalter / Fehler -> schönes Ersatzbild
+    function thumbCheck(img) {
+      if (img.dataset.fb) return;
+      if (!img.naturalWidth || img.naturalWidth <= 120) {
+        img.dataset.fb = "1";
+        img.src = fallbackThumb(img.alt);
+      }
+    }
+
+    // Für Gruppen (Kategorien, Playlists): probiert mehrere Videos durch
+    function ytImg(vids, { cls = "", alt = "", max = false } = {}) {
+      const a = String(alt).replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      return `<img ${cls ? `class="${cls}" ` : ""}data-yt="${thumbIds(vids).join(",")}" data-max="${max ? 1 : 0}" alt="${a}" src="${BLANK_PX}" />`;
+    }
+
+    function hydrateThumbs() {
+      document.querySelectorAll("img[data-yt]:not([data-thumb-done])").forEach(img => {
+        img.dataset.thumbDone = "1";
+        const ids = img.dataset.yt.split(",").filter(Boolean);
+        const urls = [];
+        ids.forEach(id => {
+          if (img.dataset.max === "1") urls.push(`https://img.youtube.com/vi/${id}/maxresdefault.jpg`);
+          urls.push(`https://img.youtube.com/vi/${id}/hqdefault.jpg`);
+        });
+        let i = 0;
+        const next = () => {
+          if (i >= urls.length) {
+            img.onload = img.onerror = null;
+            img.dataset.fb = "1";
+            img.src = fallbackThumb(img.alt);
+            return;
+          }
+          img.src = urls[i++];
+        };
+        // Gleiche Lade-Methode wie vorher: das <img> selbst lädt das Bild.
+        // Nur wenn YouTube den grauen Platzhalter (<=120px) oder einen Fehler liefert, kommt die nächste Variante.
+        img.onload = () => { if (!img.dataset.fb && img.naturalWidth <= 120) next(); };
+        img.onerror = () => { if (!img.dataset.fb) next(); };
+        next();
+      });
+    }
+    let hydrateQueued = false;
+    new MutationObserver(() => {
+      if (hydrateQueued) return;
+      hydrateQueued = true;
+      requestAnimationFrame(() => { hydrateQueued = false; hydrateThumbs(); });
+    }).observe(document.body, { childList: true, subtree: true });
+
+    function getThumbUrl(v, maxRes = false) {
+      if (!v || v.sourceType === "local" || !v.youtubeId) return "";
+      return `https://img.youtube.com/vi/${v.youtubeId}/${maxRes ? "maxresdefault" : "hqdefault"}.jpg`;
+    }
+
+    function getLatestVod() {
+      return videos.filter(v => v.type === "vod").sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+    }
+
+    function getLatestVideo() {
+      return videos.filter(v => v.type !== "vod").sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+    }
+
+    function matchesCommonFilters(v) {
+      const q = searchInput.value.trim().toLowerCase();
+      const g = gameFilter.value;
+      if (currentView === "favorites" && !favorites.includes(v.id)) return false;
+      if (g !== "all" && gameKey(v.game) !== gameKey(g)) return false;
+      if (currentTag !== "all" && !(v.tags || []).includes(currentTag)) return false;
+      if (q) {
+        const hay = `${v.title} ${v.game} ${(v.tags || []).join(" ")} ${v.notes || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderGameChips() {
+      const chips = document.getElementById("gameChips");
+      const uniqueGames = [];
+      const seen = new Set();
+      videos.forEach(v => {
+        const clean = normalizeGameName(v.game);
+        const k = gameKey(clean);
+        if (k && !seen.has(k)) {
+          seen.add(k);
+          uniqueGames.push(clean);
+        }
+      });
+      chips.innerHTML = "";
+      uniqueGames.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "game-chip";
+        btn.textContent = name;
+        btn.onclick = () => {
+          inpGame.value = name;
+          if (formType === "letsplay") inpEpisode.value = nextEpisodeForGame(name);
+          updateQuickPreview();
+        };
+        chips.appendChild(btn);
+      });
+    }
+
+    function updateQuickPreview() {
+      const row = document.getElementById("quickPreviewRow");
+      const img = document.getElementById("quickPreviewImg");
+      const titleEl = document.getElementById("quickPreviewTitle");
+      const infoEl = document.getElementById("quickPreviewInfo");
+      const ytId = extractYoutubeId(inpUrl.value);
+      const customTitle = document.getElementById("inpTitle").value.trim();
+      const game = normalizeGameName(inpGame.value);
+      const ep = inpEpisode.value;
+
+      if (selectedUploadFile) {
+        row.classList.remove("empty");
+        img.removeAttribute("src");
+        img.style.display = "none";
+        titleEl.textContent = customTitle || selectedUploadFile.name;
+        infoEl.textContent = `Lokale Datei • ${game || "Kein Spiel"}${formType === "letsplay" && ep ? ` • Folge #${ep}` : ""}`;
+      } else if (ytId) {
+        row.classList.remove("empty");
+        img.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+        img.style.display = "block";
+        titleEl.textContent = customTitle || (game && formType === "letsplay" ? `${game} #${String(ep || 1).padStart(2, "0")}` : `YouTube-Video (${ytId})`);
+        infoEl.textContent = `${formType === "vod" ? "Stream (VOD)" : "Let's Play"} • ${game || "Spiel wählen"}`;
+      } else {
+        row.classList.add("empty");
+        img.removeAttribute("src");
+        img.style.display = "none";
+        titleEl.textContent = "Noch kein Link oder Video gewählt";
+        infoEl.textContent = "Füge einen YouTube-Link ein oder wähle eine Datei.";
+      }
+    }
+
+    function setFormType(type) {
+      formType = type;
+      document.querySelectorAll(".type-pill").forEach(p => p.classList.toggle("active", p.dataset.type === type));
+      const isLp = type === "letsplay";
+      inpEpisode.style.display = isLp ? "block" : "none";
+      document.querySelectorAll("[data-vod-only]").forEach(el => el.style.display = isLp ? "none" : "block");
+      if (isLp && inpGame.value.trim() && !inpEpisode.value) {
+        inpEpisode.value = nextEpisodeForGame(inpGame.value);
+      }
+      updateQuickPreview();
+    }
+
+    document.querySelectorAll(".type-pill").forEach(p => p.onclick = () => setFormType(p.dataset.type));
+    inpUrl.oninput = updateQuickPreview;
+    document.getElementById("inpTitle").oninput = updateQuickPreview;
+    inpGame.oninput = () => {
+      if (formType === "letsplay" && inpGame.value.trim()) {
+        inpEpisode.value = nextEpisodeForGame(inpGame.value);
+      }
+      updateQuickPreview();
+    };
+    inpEpisode.oninput = updateQuickPreview;
+
+    /* ===== Hero: Leiste mit Fortschritt, Hintergrund wechselt mit ===== */
+    let heroSig = "";
+    let heroItems = [];
+    let heroActive = -1;
+    let heroFront = 1;
+    let heroBgToken = 0;
+    let heroInited = false;
+
+    let heroBgUrl = null;
+    function paintHeroBackground(url) {
+      if (url === heroBgUrl) return;
+      heroBgUrl = url;
+      const els = [document.getElementById("heroBg"), document.getElementById("heroBgB")];
+      const front = els[heroFront];
+      const back = els[1 - heroFront];
+      back.style.backgroundImage = url
+        ? `url('${url}')`
+        : "radial-gradient(circle at 30% 25%, #2b3f8c 0%, #12172a 60%, #070912 100%)";
+      back.classList.add("show");
+      front.classList.remove("show");
+      heroFront = 1 - heroFront;
+    }
+
+    function setHeroBackground(vids) {
+      const token = ++heroBgToken;
+      const first = thumbIds(vids)[0];
+      // 1) sofort das normale Bild zeigen (kein Warten), 2) dann bessere Variante suchen
+      paintHeroBackground(first ? `https://img.youtube.com/vi/${first}/hqdefault.jpg` : "");
+      resolveThumbUrl(vids, true).then(url => {
+        if (token !== heroBgToken || !url) return;
+        paintHeroBackground(url);
+      });
+    }
+
+    function updateHeroMain(item) {
+      const v = item.video;
+      const badge = document.getElementById("heroBadge");
+      badge.textContent = item.label;
+      badge.className = item.isVod ? "badge-new" : "badge-lp";
+      document.getElementById("heroTitle").textContent = v.title;
+      document.getElementById("heroGame").textContent = `Spiel: ${v.game}`;
+      document.getElementById("heroDate").textContent = v.date;
+      document.getElementById("heroWatchBtn").onclick = () => selectVideo(v, 0, true);
+    }
+
+    function activateHeroSlot(i, force = true) {
+      if (!heroItems.length) return;
+      i = ((i % heroItems.length) + heroItems.length) % heroItems.length;
+      if (i === heroActive && !force) return;
+      heroActive = i;
+      heroItems.forEach(it => it.slot.classList.remove("active"));
+      void heroItems[i].slot.offsetWidth; // Animation neu starten
+      heroItems[i].slot.classList.add("active");
+      updateHeroMain(heroItems[i]);
+      const v = heroItems[i].video;
+      const sameGame = videos.filter(x => x.id !== v.id && gameKey(x.game) === gameKey(v.game)).slice(0, 3);
+      setHeroBackground([v, ...sameGame]);
+    }
+
+    function initHeroSlider() {
+      if (heroInited) return;
+      heroInited = true;
+      const wrap = document.getElementById("heroHighlights");
+      // Leiste ist durchgelaufen -> nächster Eintrag + neuer Hintergrund
+      wrap.addEventListener("animationend", e => {
+        if (e.animationName === "heroSlotFill" && heroItems.length > 1) activateHeroSlot(heroActive + 1);
+      });
+      // Maus drauf = anhalten, Eintrag wechselt zur angezeigten Karte
+      wrap.addEventListener("mouseenter", () => wrap.classList.add("paused"));
+      wrap.addEventListener("mouseleave", () => wrap.classList.remove("paused"));
+      wrap.addEventListener("focusin", () => wrap.classList.add("paused"));
+      wrap.addEventListener("focusout", () => wrap.classList.remove("paused"));
+      wrap.addEventListener("mouseover", e => {
+        const slot = e.target.closest(".hero-slot");
+        const idx = heroItems.findIndex(it => it.slot === slot);
+        if (idx >= 0 && idx !== heroActive) activateHeroSlot(idx);
+      });
+    }
+
+    function renderHero() {
+      const latestVod = getLatestVod();
+      const latestVideo = getLatestVideo();
+      if (!latestVod && !latestVideo && !videos[0]) return;
+
+      // Nur neu aufbauen, wenn sich wirklich etwas geändert hat (sonst startet die Leiste bei jeder Suche neu)
+      const sig = [latestVideo, latestVod]
+        .map(v => v ? `${v.id}|${v.title}|${v.date}|${v.game}|${v.youtubeId}` : "-").join("§");
+      if (sig === heroSig) return;
+      heroSig = sig;
+      initHeroSlider();
+
+      const defs = [
+        { slotId: "latestVideoSlot", prefix: "latestVideo", video: latestVideo, label: "NEUSTES VIDEO", isVod: false },
+        { slotId: "latestVodSlot", prefix: "latestVod", video: latestVod, label: "NEUESTER STREAM", isVod: true }
+      ];
+      heroItems = [];
+      heroActive = -1;
+
+      defs.forEach(d => {
+        const slot = document.getElementById(d.slotId);
+        slot.classList.remove("active");
+        if (!d.video) { slot.style.display = "none"; return; }
+        slot.style.display = "flex";
+        document.getElementById(d.prefix + "Title").textContent = d.video.title;
+        slot.onclick = () => selectVideo(d.video, 0, true);
+        heroItems.push({ slot, video: d.video, label: d.label, isVod: d.isVod });
+      });
+
+      if (heroItems.length) activateHeroSlot(0);
+      else setHeroBackground([videos[0]]);
+    }
+
+    let featuredThumbToken = 0;
+    function renderFeaturedLp() {
+      const section = document.getElementById("featuredLpSection");
+      if (!section) return;
+      const allLps = videos.filter(v => v.type !== "vod");
+      if (!allLps.length || currentView !== "all") {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+
+      const newestLp = [...allLps].sort((a, b) => b.date.localeCompare(a.date))[0];
+      const gameName = newestLp.game;
+      const episodes = sortEpisodesAscending(allLps.filter(v => gameKey(v.game) === gameKey(gameName)));
+      const firstEp = episodes[0];
+      const featuredToken = ++featuredThumbToken;
+      resolveThumbUrl(episodes, true).then(thumb => {
+        if (featuredToken !== featuredThumbToken) return;
+        document.getElementById("featuredLpBg").style.backgroundImage = thumb ? `url('${thumb}')` : "none";
+        document.getElementById("featuredLpCover").src = thumb || fallbackThumb(gameName);
+      });
+      document.getElementById("featuredLpHeading").innerHTML = `<span class="lp-label">LET'S PLAY:</span> ${String(gameName).replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]))}`;
+      document.getElementById("featuredLpDesc").textContent = firstEp.notes || "Aktuelle Let's-Play-Reihe – alle Folgen in der richtigen Reihenfolge.";
+      document.getElementById("featuredWatchBtn").onclick = () => selectVideo(firstEp, 0, true);
+
+      const favBtn = document.getElementById("featuredFavBtn");
+      const isFav = favorites.includes(firstEp.id);
+      favBtn.innerHTML = isFav ? `${ICON.heart} Gemerkt` : `${ICON.bookmark} Merken`;
+      favBtn.onclick = (e) => { toggleFav(e, firstEp.id); renderFeaturedLp(); };
+
+      const row = document.getElementById("featuredEpsRow");
+      row.innerHTML = "";
+      episodes.slice(0, 3).forEach(ep => {
+        const epNum = extractEpisodeNumber(ep);
+        const card = document.createElement("div");
+        card.className = "mini-ep-card";
+        const t = getThumbUrl(ep, false);
+        card.innerHTML = `
+          <div class="mini-ep-thumb">
+            ${t ? `<img src="${t}" alt="${ep.title}" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)" />` : `<img src="${fallbackThumb(ep.game)}" alt="" />`}
+            <span class="mini-ep-badge">${epNum < 9999 ? `S1 · E${epNum}` : "LP"}</span>
+          </div>
+          <div class="mini-ep-title">${ep.title}</div>
+        `;
+        card.onclick = () => selectVideo(ep, 0, true);
+        row.appendChild(card);
+      });
+
+      const playlistTile = document.createElement("button");
+      playlistTile.className = "to-playlist-tile";
+      playlistTile.type = "button";
+      playlistTile.innerHTML = `<div>${ICON.list} Zur Playlist</div><span>${episodes.length} ${episodes.length === 1 ? "Video" : "Videos"}</span>`;
+      playlistTile.onclick = () => {
+        selectedPlaylist = gameName;
+        currentView = "letsplay";
+        document.querySelectorAll(".nav-pills button").forEach(b => b.classList.toggle("active", b.dataset.view === "letsplay"));
+        renderCatalog();
+        document.getElementById("lpSection").scrollIntoView({ behavior: "smooth" });
+      };
+      row.appendChild(playlistTile);
+    }
+
+    function closePlayer() {
+      playerBox.classList.remove("open");
+      mainPlayer.src = "";
+      localPlayer.pause();
+      if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
+    }
+
+    async function selectVideo(video, startSeconds = 0, scrollToPlayer = false) {
+      if (!video) return;
+      currentVideoId = video.id;
+      playerBox.classList.add("open");
+
+      if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
+
+      if (video.sourceType === "local") {
+        mainPlayer.style.display = "none";
+        mainPlayer.src = "";
+        document.getElementById("fileNotice").style.display = "none";
+        localPlayer.style.display = "block";
+        const file = await getLocalBlob(video.id);
+        if (file) {
+          activeObjectUrl = URL.createObjectURL(file);
+          localPlayer.src = activeObjectUrl;
+          localPlayer.currentTime = startSeconds;
+          localPlayer.play().catch(() => {});
+        } else {
+          localPlayer.removeAttribute("src");
+        }
+      } else {
+        localPlayer.style.display = "none";
+        localPlayer.pause();
+        const fileNotice = document.getElementById("fileNotice");
+        if (location.protocol === "file:") {
+          // Als lokale Datei geöffnet: YouTube verweigert Einbettungen (Fehler 153) -> direkt zu YouTube anbieten
+          mainPlayer.style.display = "none";
+          mainPlayer.src = "";
+          fileNotice.style.display = "flex";
+          document.getElementById("fileNoticeBtn").href =
+            `https://www.youtube.com/watch?v=${video.youtubeId}` + (startSeconds > 0 ? `&t=${startSeconds}s` : "");
+        } else {
+        fileNotice.style.display = "none";
+        mainPlayer.style.display = "block";
+        const params = new URLSearchParams({
+          rel: "0",
+          modestbranding: "1",
+          playsinline: "1"
+        });
+        if (startSeconds > 0) params.set("start", String(startSeconds));
+        if (location.origin && location.origin.startsWith("http")) {
+          params.set("origin", location.origin);
+        }
+        mainPlayer.src = `https://www.youtube.com/embed/${video.youtubeId}?${params.toString()}`;
+        }
+      }
+
+      playerTitle.textContent = video.title;
+      const sourceLabel = video.sourceType === "local" ? "Lokale Datei" : "YouTube";
+      playerMeta.textContent = `${video.type === "vod" ? "VOD" : "Let's Play"} • ${sourceLabel} • ${video.game} • ${video.date}`;
+      const ytBtn = document.getElementById("openYoutubeBtn");
+      if (ytBtn) {
+        ytBtn.href = video.youtubeId ? `https://www.youtube.com/watch?v=${video.youtubeId}` : "#";
+        ytBtn.style.display = video.youtubeId ? "inline-flex" : "none";
+      }
+
+      const panel = document.getElementById("vodInfoPanel");
+      if (panel) {
+        panel.style.display = "flex";
+        document.getElementById("vodInfoType").textContent = video.type === "vod" ? "Stream" : "Let's Play";
+        document.getElementById("vodInfoDate").textContent = video.date;
+
+        const favBtn = document.getElementById("vodFavBtn");
+        const updateFavBtn = () => {
+          favBtn.innerHTML = favorites.includes(video.id) ? `${ICON.heart} Gemerkt` : `${ICON.bookmark} Merken`;
+        };
+        updateFavBtn();
+        favBtn.onclick = (e) => { toggleFav(e, video.id); updateFavBtn(); };
+
+        const shareUrl = video.youtubeId ? `https://youtu.be/${video.youtubeId}` : location.href;
+        document.getElementById("vodLinkPreview").textContent = shareUrl;
+        const shareBtn = document.getElementById("vodShareBtn");
+        shareBtn.textContent = "Link Teilen";
+        shareBtn.onclick = () => {
+          navigator.clipboard?.writeText(shareUrl);
+          shareBtn.textContent = "✓ Kopiert";
+          setTimeout(() => shareBtn.textContent = "Link Teilen", 1600);
+        };
+
+        document.getElementById("vodInfoDesc").textContent =
+          video.notes || `Aufzeichnung vom ${video.date} • ${video.game}`;
+
+        const tagsEl = document.getElementById("vodInfoTags");
+        tagsEl.innerHTML = "";
+        const tags = Array.isArray(video.tags) && video.tags.length ? video.tags : [];
+        if (tags.length) {
+          tags.forEach(t => {
+            const span = document.createElement("span");
+            span.className = "vod-tag-pill";
+            span.textContent = `#${t}`;
+            tagsEl.appendChild(span);
+          });
+        } else {
+          tagsEl.innerHTML = `<span class="vod-tag-pill">Dieses Video hat noch keine Tags</span>`;
+        }
+
+        const chapWrap = document.getElementById("vodChaptersWrap");
+        const chapGrid = document.getElementById("vodInfoChapters");
+        chapGrid.innerHTML = "";
+        if (Array.isArray(video.chapters) && video.chapters.length) {
+          chapWrap.style.display = "block";
+          video.chapters.forEach(ch => {
+            const hh = Math.floor(ch.seconds / 3600);
+            const mm = Math.floor((ch.seconds % 3600) / 60);
+            const ss = ch.seconds % 60;
+            const timeStr = hh > 0
+              ? `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`
+              : `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "vod-chapter-card";
+            card.innerHTML = `
+              <div class="vod-chapter-icon">🎮</div>
+              <div>
+                <div class="vod-chapter-label">${ch.label}</div>
+                <div class="vod-chapter-time">${timeStr}</div>
+              </div>
+            `;
+            card.onclick = () => selectVideo(video, ch.seconds, false);
+            chapGrid.appendChild(card);
+          });
+        } else {
+          chapWrap.style.display = "none";
+        }
+      }
+
+      localStorage.setItem(LAST_KEY, JSON.stringify({ id: video.id, title: video.title }));
+      renderContinueBanner();
+      if (scrollToPlayer) playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderContinueBanner() {
+      const banner = document.getElementById("continueBanner");
+      const raw = localStorage.getItem(LAST_KEY);
+      if (!raw) return;
+      const last = JSON.parse(raw);
+      const found = videos.find(v => v.id === last.id);
+      if (!found) return;
+      banner.style.display = "flex";
+      document.getElementById("continueText").textContent = `Zuletzt gesehen: ${found.title}`;
+      document.getElementById("continueBtn").onclick = () => selectVideo(found, 0, true);
+    }
+
+    function toggleFav(e, id) {
+      e.stopPropagation();
+      if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+      else favorites.push(id);
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      renderCatalog();
+    }
+
+    function openEditDialog(e, id) {
+      if (e) e.stopPropagation();
+      if (!isOwner) return;
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+
+      document.getElementById("editId").value = v.id;
+      document.getElementById("editTitle").value = v.title || "";
+      document.getElementById("editGame").value = v.game || "";
+      document.getElementById("editType").value = v.type || "letsplay";
+      document.getElementById("editEpisode").value = v.episode || "";
+      document.getElementById("editDate").value = v.date || new Date().toISOString().slice(0, 10);
+      document.getElementById("editYoutube").value = v.youtubeId || "";
+      document.getElementById("editTags").value = (v.tags || []).join(", ");
+      document.getElementById("editChapters").value = formatChaptersInput(v.chapters);
+      document.getElementById("editNotes").value = v.notes || "";
+      editDialog.showModal();
+    }
+
+    document.getElementById("editCancelBtn").onclick = () => editDialog.close();
+    document.getElementById("editCurrentBtn").onclick = () => openEditDialog(null, currentVideoId);
+
+    document.getElementById("editVideoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+      const id = document.getElementById("editId").value;
+      const idx = videos.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const cleanGame = normalizeGameName(document.getElementById("editGame").value);
+      const epVal = Number(document.getElementById("editEpisode").value);
+      const typeVal = document.getElementById("editType").value;
+      const ytVal = extractYoutubeId(document.getElementById("editYoutube").value) || document.getElementById("editYoutube").value.trim();
+
+      videos[idx] = {
+        ...videos[idx],
+        title: document.getElementById("editTitle").value.trim(),
+        game: cleanGame,
+        type: typeVal,
+        episode: epVal > 0 ? epVal : undefined,
+        badge: typeVal === "vod" ? "NEU" : (epVal > 0 ? `FOLGE #${String(epVal).padStart(2, "0")}` : "LP"),
+        date: document.getElementById("editDate").value,
+        youtubeId: ytVal,
+        tags: document.getElementById("editTags").value.split(",").map(t => t.trim()).filter(Boolean),
+        chapters: parseChapters(document.getElementById("editChapters").value),
+        notes: document.getElementById("editNotes").value.trim()
+      };
+
+      saveVideos();
+      editDialog.close();
+      renderCatalog();
+      if (currentVideoId === id) selectVideo(videos[idx], 0, false);
+    });
+
+    function deleteVideo(e, id) {
+      e.stopPropagation();
+      if (!isOwner) return;
+      videos = videos.filter(v => v.id !== id);
+      saveVideos();
+      renderCatalog();
+      if (currentVideoId === id) closePlayer();
+    }
+
+    function createCard(v, idx = null) {
+      const card = document.createElement("article");
+      card.className = "card";
+      const isFav = favorites.includes(v.id);
+      const ep = extractEpisodeNumber(v);
+      const badgeText = v.type === "letsplay" && ep < 9999 ? `FOLGE #${String(ep).padStart(2, "0")}` : (v.type === "vod" ? "VOD" : "LP");
+      const thumb = getThumbUrl(v, false);
+      const chapterCount = Array.isArray(v.chapters) ? v.chapters.length : 0;
+
+      card.innerHTML = `
+        <div class="thumb-wrap">
+          <span class="card-badge">${badgeText}</span>
+          ${idx !== null ? `<span class="card-num">#${idx}</span>` : ""}
+          <div class="card-actions">
+            <button class="icon-btn fav-btn ${isFav ? "fav-active" : ""}" title="Merkliste">♥</button>
+            <button class="icon-btn edit-btn owner-only-inline owner-only" title="Bearbeiten">✏️</button>
+            <button class="icon-btn del-btn owner-only-inline owner-only" title="Löschen">🗑</button>
+          </div>
+          ${thumb ? `<img src="${thumb}" alt="${v.title}" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)" />` : `<div style="height:100%;display:grid;place-items:center;color:var(--muted);font-weight:700;">📁 Lokales Video</div>`}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${v.title}</div>
+          <div class="card-pills"><span>${v.game}</span>${chapterCount ? `<span>${ICON.list} ${chapterCount}</span>` : ""}</div>
+          <div class="meta">${v.date}</div>
+        </div>
+      `;
+      card.querySelector(".fav-btn").addEventListener("click", (e) => toggleFav(e, v.id));
+      card.querySelector(".edit-btn").addEventListener("click", (e) => openEditDialog(e, v.id));
+      card.querySelector(".del-btn").addEventListener("click", (e) => deleteVideo(e, v.id));
+      card.addEventListener("click", () => selectVideo(v, 0, true));
+      return card;
+    }
+
+    function renderFilters() {
+      const games = [...new Set(videos.map(v => normalizeGameName(v.game)))].sort((a, b) => a.localeCompare(b, "de"));
+      const prevGame = gameFilter.value;
+      gameFilter.innerHTML = `<option value="all">Alle Spiele</option>` + games.map(g => `<option value="${g}">${g}</option>`).join("");
+      gameFilter.value = games.some(g => gameKey(g) === gameKey(prevGame)) ? prevGame : "all";
+
+      const tags = [...new Set(videos.flatMap(v => v.tags || []))].sort((a, b) => a.localeCompare(b, "de"));
+      const tagRow = document.getElementById("tagRow");
+      tagRow.innerHTML = "";
+      ["all", ...tags].forEach(t => {
+        const chip = document.createElement("button");
+        chip.className = "tag-chip" + (currentTag === t ? " active" : "");
+        chip.textContent = t === "all" ? "Alle Tags" : `#${t}`;
+        chip.onclick = () => { currentTag = t; renderCatalog(); };
+        tagRow.appendChild(chip);
+      });
+    }
+
+    function renderCategoriesPage() {
+      const section = document.getElementById("categoriesSection");
+      if (currentView !== "categories") {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+
+      const q = searchInput.value.trim().toLowerCase();
+      const mode = sortSelect.value;
+      const grouped = new Map();
+
+      videos.forEach(v => {
+        const clean = normalizeGameName(v.game);
+        const k = gameKey(clean);
+        if (!grouped.has(k)) {
+          grouped.set(k, { name: clean, items: [], lpCount: 0, vodCount: 0, latestDate: v.date });
+        }
+        const entry = grouped.get(k);
+        entry.items.push(v);
+        if (v.type === "vod") entry.vodCount++;
+        else entry.lpCount++;
+        if (v.date > entry.latestDate) entry.latestDate = v.date;
+      });
+
+      let list = [...grouped.values()].filter(g => {
+        if (gameFilter.value !== "all" && gameKey(g.name) !== gameKey(gameFilter.value)) return false;
+        if (currentTag !== "all" && !g.items.some(v => (v.tags || []).includes(currentTag))) return false;
+        if (q && !g.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (mode === "newest") list.sort((a, b) => b.latestDate.localeCompare(a.latestDate));
+      if (mode === "oldest") list.sort((a, b) => a.latestDate.localeCompare(b.latestDate));
+      if (mode === "title") list.sort((a, b) => a.name.localeCompare(b.name, "de"));
+
+      document.getElementById("categoriesCount").textContent = `${list.length} Spiele`;
+      categoriesGrid.innerHTML = "";
+
+      list.forEach(g => {
+        const sorted = sortEpisodesAscending(g.items);
+        const lpSorted = sortEpisodesAscending(g.items.filter(v => v.type !== "vod"));
+        const vodSorted = sortEpisodesAscending(g.items.filter(v => v.type === "vod"));
+        const coverCandidates = [...lpSorted, ...vodSorted];
+
+        const tile = document.createElement("article");
+        tile.className = "category-tile";
+        tile.innerHTML = `
+          <div class="category-cover">
+            ${ytImg(coverCandidates, { alt: g.name, max: true })}
+          </div>
+          <div class="category-body">
+            <div class="category-name">${g.name}</div>
+            <div class="category-counts">
+              <span>${ICON.gamepad} ${g.lpCount} LP</span>
+              <span>${ICON.stream} ${g.vodCount} VOD</span>
+            </div>
+          </div>
+        `;
+        tile.onclick = () => {
+          gameFilter.value = g.name;
+          selectedPlaylist = g.lpCount > 0 ? g.name : null;
+          currentView = g.lpCount > 0 ? "letsplay" : "vod";
+          document.querySelectorAll(".nav-pills button").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
+          renderCatalog();
+          document.getElementById("archiv").scrollIntoView({ behavior: "smooth" });
+        };
+        categoriesGrid.appendChild(tile);
+      });
+    }
+
+    function renderCatalog() {
+      renderFilters();
+      renderGameChips();
+      renderHero();
+      renderFeaturedLp();
+      renderCategoriesPage();
+
+      document.body.classList.toggle("show-filters", currentView !== "all");
+      document.body.dataset.view = currentView;
+      const titles = { vod: "Streams", letsplay: "Let's Plays", categories: "Kategorien", favorites: "Merkliste" };
+      document.getElementById("pageTitle").textContent = titles[currentView] || "";
+
+      const mode = sortSelect.value;
+      const vods = sortByMode(videos.filter(v => v.type === "vod" && matchesCommonFilters(v)), mode);
+
+      vodGrid.innerHTML = "";
+      vods.forEach((v, i) => vodGrid.appendChild(createCard(v, vods.length - i)));
+      document.getElementById("vodSection").style.display =
+        (currentView === "letsplay" || currentView === "categories" || currentView === "favorites" || !vods.length) ? "none" : "block";
+
+      const lpSection = document.getElementById("lpSection");
+      if (currentView === "all" || currentView === "vod" || currentView === "categories") {
+        lpSection.style.display = "none";
+        return;
+      }
+
+      const allLps = videos.filter(v => v.type !== "vod" && matchesCommonFilters(v));
+      if (!allLps.length) { lpSection.style.display = "none"; return; }
+      lpSection.style.display = "block";
+
+      const lpHeading = document.getElementById("lpHeading");
+      if (currentView === "favorites") {
+        playlistGrid.style.display = "none";
+        lpGrid.style.display = "grid";
+        backToPlaylistsBtn.style.display = "none";
+        lpHeading.textContent = "❤️ Gemerkte Let's-Play-Folgen";
+        lpGrid.innerHTML = "";
+        sortByMode(allLps, mode).forEach(v => lpGrid.appendChild(createCard(v)));
+        return;
+      }
+
+      if (selectedPlaylist) {
+        const episodes = sortEpisodesAscending(allLps.filter(v => gameKey(v.game) === gameKey(selectedPlaylist)));
+        playlistGrid.style.display = "none";
+        lpGrid.style.display = "grid";
+        backToPlaylistsBtn.style.display = "inline-block";
+        lpHeading.textContent = `${normalizeGameName(selectedPlaylist)} (${episodes.length} Folgen)`;
+        lpGrid.innerHTML = "";
+        episodes.forEach(v => lpGrid.appendChild(createCard(v)));
+      } else {
+        playlistGrid.style.display = "grid";
+        lpGrid.style.display = "none";
+        backToPlaylistsBtn.style.display = "none";
+        lpHeading.textContent = "Let's Plays";
+
+        const grouped = new Map();
+        allLps.forEach(v => {
+          const clean = normalizeGameName(v.game);
+          const k = gameKey(clean);
+          if (!grouped.has(k)) grouped.set(k, { name: clean, eps: [] });
+          grouped.get(k).eps.push(v);
+        });
+
+        let groups = [...grouped.values()];
+        if (mode === "newest") groups.sort((a, b) => b.eps[0].date.localeCompare(a.eps[0].date));
+        if (mode === "oldest") groups.sort((a, b) => a.eps[0].date.localeCompare(b.eps[0].date));
+        if (mode === "title") groups.sort((a, b) => a.name.localeCompare(b.name, "de"));
+
+        playlistGrid.innerHTML = "";
+        groups.forEach(({ name, eps }) => {
+          const sorted = sortEpisodesAscending(eps);
+          const cover = sorted[0];
+          const card = document.createElement("article");
+          card.className = "playlist-card";
+          card.innerHTML = `
+            ${ytImg(sorted, { cls: "playlist-thumb", alt: name, max: false })}
+            <div>
+              <div class="playlist-title">${name}</div>
+              <div class="playlist-desc">${cover.notes || "Komplette Playlist mit allen Folgen in der richtigen Reihenfolge."}</div>
+              <div class="playlist-stats">
+                <span class="stat-pill">${ICON.play} ${sorted.length} ${sorted.length === 1 ? "Folge" : "Folgen"}</span>
+                <span class="stat-pill">Start: ${sorted[0].date}</span>
+              </div>
+            </div>
+          `;
+          card.onclick = () => { selectedPlaylist = name; renderCatalog(); };
+          playlistGrid.appendChild(card);
+        });
+      }
+    }
+
+    function stepEpisode(dir) {
+      const current = videos.find(v => v.id === currentVideoId);
+      if (!current) return;
+      const pool = current.type === "letsplay"
+        ? sortEpisodesAscending(videos.filter(v => v.type === "letsplay" && gameKey(v.game) === gameKey(current.game)))
+        : videos;
+      const idx = pool.findIndex(v => v.id === current.id);
+      selectVideo(pool[(idx + dir + pool.length) % pool.length], 0, false);
+    }
+
+    backToPlaylistsBtn.onclick = () => { selectedPlaylist = null; renderCatalog(); };
+    document.querySelectorAll(".nav-pills button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentView = btn.dataset.view;
+        selectedPlaylist = null;
+        document.querySelectorAll(".nav-pills button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCatalog();
+        if (currentView !== "all") document.getElementById("archiv").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("closePlayerBtn").onclick = closePlayer;
+    document.getElementById("prevBtn").onclick = () => stepEpisode(-1);
+    document.getElementById("nextBtn").onclick = () => stepEpisode(1);
+    document.getElementById("cinemaBtn").onclick = () => document.body.classList.add("cinema-mode");
+    document.getElementById("exitCinemaBtn").onclick = () => document.body.classList.remove("cinema-mode");
+
+    const videoFileInput = document.getElementById("inpVideoFile");
+    videoFileInput.addEventListener("change", () => {
+      selectedUploadFile = videoFileInput.files?.[0] || null;
+      document.getElementById("uploadFileName").textContent = selectedUploadFile
+        ? `${selectedUploadFile.name} (${(selectedUploadFile.size / (1024 * 1024)).toFixed(1)} MB)`
+        : "Keine Datei ausgewählt";
+      updateQuickPreview();
+    });
+
+    document.getElementById("addVideoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOwner) return;
+
+      const game = normalizeGameName(inpGame.value);
+      const ytId = extractYoutubeId(inpUrl.value);
+      if (!selectedUploadFile && !ytId) {
+        alert("Bitte einen YouTube-Link oder eine lokale Video-Datei wählen.");
+        return;
+      }
+
+      const epNum = formType === "letsplay"
+        ? (inpEpisode.value ? Number(inpEpisode.value) : nextEpisodeForGame(game))
+        : undefined;
+
+      const rawTitle = document.getElementById("inpTitle").value.trim();
+      const title = rawTitle || (formType === "letsplay"
+        ? `${game} #${String(epNum).padStart(2, "0")}`
+        : `${game} – Stream`);
+
+      const duplicate = videos.find(v =>
+        (ytId && v.youtubeId === ytId) ||
+        (formType === "letsplay" && epNum && gameKey(v.game) === gameKey(game) && extractEpisodeNumber(v) === epNum)
+      );
+      if (duplicate && !confirm("Es gibt schon einen Eintrag für diese Folge/Video-ID. Trotzdem zusätzlich speichern?")) {
+        return;
+      }
+
+      const id = String(Date.now());
+      const sourceType = selectedUploadFile ? "local" : "youtube";
+      if (selectedUploadFile) await saveLocalBlob(id, selectedUploadFile);
+
+      const newVideo = {
+        id,
+        sourceType,
+        type: formType,
+        episode: epNum,
+        badge: formType === "vod" ? "NEU" : `FOLGE #${String(epNum).padStart(2, "0")}`,
+        title,
+        game,
+        date: inpDate.value || new Date().toISOString().slice(0, 10),
+        youtubeId: ytId,
+        fileName: selectedUploadFile ? selectedUploadFile.name : undefined,
+        tags: document.getElementById("inpTags").value.split(",").map(t => t.trim()).filter(Boolean),
+        notes: document.getElementById("inpNotes").value.trim(),
+        chapters: formType === "vod" ? parseChapters(document.getElementById("inpChapters").value) : []
+      };
+
+      videos.unshift(newVideo);
+      saveVideos();
+      renderCatalog();
+      await selectVideo(newVideo, 0, true);
+
+      e.target.reset();
+      inpDate.value = new Date().toISOString().slice(0, 10);
+      selectedUploadFile = null;
+      document.getElementById("uploadFileName").textContent = "Keine Datei ausgewählt";
+      setFormType(formType);
+    });
+
+    document.getElementById("exportBtn").onclick = () => {
+      const exportable = videos.map(v => v.sourceType === "local" ? { ...v, sourceType: "local_ref" } : v);
+      const blob = new Blob([JSON.stringify(exportable, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "galaxytv-archiv.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("saveCodeBtn").onclick = () => {
+      let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const jsonData = JSON.stringify(videos, null, 2).replace(/<\/script>/gi, "<\\/script>");
+      html = html.replace(
+        /const DEFAULT_VIDEOS = \[[\s\S]*?\];/,
+        `const DEFAULT_VIDEOS = ${jsonData};`
+      );
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (Array.isArray(data)) {
+        videos = data.map(v => ({ ...v, game: normalizeGameName(v.game) }));
+        saveVideos();
+        selectedPlaylist = null;
+        renderCatalog();
+      }
+    });
+
+    document.getElementById("resetDefaultBtn").onclick = async () => {
+      videos = [...DEFAULT_VIDEOS];
+      saveVideos();
+      selectedPlaylist = null;
+      renderCatalog();
+      closePlayer();
+    };
+
+    gameFilter.onchange = renderCatalog;
+    sortSelect.onchange = renderCatalog;
+    searchInput.oninput = renderCatalog;
+
+    applyRole();
+    setFormType("letsplay");
+    renderCatalog();
+    renderContinueBanner();
+
+    /* ===== Schnellsuche ===== */
+    const qsOverlay = document.getElementById("qsOverlay");
+    const qsInput = document.getElementById("qsInput");
+    const qsBody = document.getElementById("qsBody");
+    const qsEsc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function qsEmptyState() {
+      qsBody.innerHTML = `
+        <div class="qs-empty">
+          ${ICON.search}
+          <h3>Hier findest du vieles,<br>aber nicht den Heiligen Gral</h3>
+          <p>Suchbegriff muss mindestens 3 Zeichen lang und maximal 32 Zeichen lang sein.</p>
+          <p>Wenn du nach Tags filtern oder Ergebnisse sortieren möchtest, kannst du die <a data-qs-adv>Erweiterte Suche</a> verwenden.</p>
+        </div>`;
+    }
+
+    function renderQuickSearch() {
+      const q = qsInput.value.trim();
+      if (q.length < 3) { qsEmptyState(); return; }
+      const ql = q.toLowerCase();
+      const numMatch = ql.match(/^#?(\d+)$/);
+
+      const matchedVideos = videos.filter(v => {
+        if (numMatch && extractEpisodeNumber(v) === Number(numMatch[1])) return true;
+        const hay = `${v.title} ${v.game} ${(v.tags || []).join(" ")} ${v.notes || ""}`.toLowerCase();
+        return hay.includes(ql);
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const gameMap = new Map();
+      videos.forEach(v => {
+        const name = normalizeGameName(v.game);
+        if (!name.toLowerCase().includes(ql)) return;
+        const k = gameKey(name);
+        if (!gameMap.has(k)) gameMap.set(k, { name, lp: 0, vod: 0 });
+        gameMap.get(k)[v.type === "vod" ? "vod" : "lp"]++;
+      });
+
+      if (!matchedVideos.length && !gameMap.size) {
+        qsBody.innerHTML = `<div class="qs-none">Nichts gefunden für „${qsEsc(q)}“</div>`;
+        return;
+      }
+
+      let html = "";
+      if (gameMap.size) {
+        html += `<div class="qs-section">Spiele &amp; Kategorien</div><div class="qs-games">` +
+          [...gameMap.values()].map(g => `<button class="qs-game" type="button" data-qs-game="${qsEsc(g.name)}" data-lp="${g.lp}">${ICON.gamepad} ${qsEsc(g.name)}</button>`).join("") + `</div>`;
+      }
+      if (matchedVideos.length) {
+        html += `<div class="qs-section">Videos (${matchedVideos.length})</div><div class="qs-list">` +
+          matchedVideos.slice(0, 24).map(v => {
+            const t = getThumbUrl(v, false) || fallbackThumb(v.game);
+            return `<button class="qs-result" type="button" data-qs-vid="${qsEsc(v.id)}">
+              <img src="${t}" alt="" loading="lazy" onload="thumbCheck(this)" onerror="thumbCheck(this)" />
+              <div><div class="qs-r-title">${qsEsc(v.title)}</div><div class="qs-r-meta">${qsEsc(v.game)} · ${qsEsc(v.date)}</div></div>
+              <span class="qs-r-badge">${v.type === "vod" ? "VOD" : "LP"}</span>
+            </button>`;
+          }).join("") + `</div>`;
+      }
+      qsBody.innerHTML = html;
+    }
+
+    function openQuickSearch() {
+      qsOverlay.hidden = false;
+      document.body.style.overflow = "hidden";
+      qsInput.value = "";
+      qsEmptyState();
+      setTimeout(() => qsInput.focus(), 30);
+    }
+    function closeQuickSearch() {
+      qsOverlay.hidden = true;
+      document.body.style.overflow = "";
+    }
+    function qsAdvanced() {
+      const q = qsInput.value.trim();
+      closeQuickSearch();
+      document.querySelector('.nav-pills button[data-view="vod"]').click();
+      searchInput.value = q;
+      renderCatalog();
+      setTimeout(() => searchInput.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    }
+
+    document.getElementById("topSearchBtn").onclick = openQuickSearch;
+    document.getElementById("qsClose").onclick = closeQuickSearch;
+    document.getElementById("qsAdv").onclick = qsAdvanced;
+    qsInput.addEventListener("input", renderQuickSearch);
+    qsOverlay.addEventListener("mousedown", e => { if (e.target === qsOverlay) closeQuickSearch(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !qsOverlay.hidden) closeQuickSearch();
+    });
+    qsInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        const first = qsBody.querySelector("[data-qs-vid]");
+        if (first) first.click();
+      }
+    });
+    qsBody.addEventListener("click", e => {
+      if (e.target.closest("[data-qs-adv]")) { qsAdvanced(); return; }
+      const vidBtn = e.target.closest("[data-qs-vid]");
+      if (vidBtn) {
+        const v = videos.find(x => String(x.id) === vidBtn.dataset.qsVid);
+        closeQuickSearch();
+        if (v) selectVideo(v, 0, true);
+        return;
+      }
+      const gameBtn = e.target.closest("[data-qs-game]");
+      if (gameBtn) {
+        const name = gameBtn.dataset.qsGame;
+        const hasLp = Number(gameBtn.dataset.lp) > 0;
+        closeQuickSearch();
+        gameFilter.value = name;
+        selectedPlaylist = hasLp ? name : null;
+        currentView = hasLp ? "letsplay" : "vod";
+        document.querySelectorAll(".nav-pills button").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
+        renderCatalog();
+        document.getElementById("archiv").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    document.getElementById("topFavBtn").onclick = () => document.querySelector('.nav-pills button[data-view="favorites"]').click();
+  </script>
+
+</body></html>
