@@ -3490,9 +3490,29 @@ body:not(.is-owner) .owner-only-inline {
       }
     }
 
-    let videos = loadVideos();
+    async function loadVideosFromRepo() {
+      try {
+        const res = await fetch("./videos.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data) || !data.length) throw new Error("Empty JSON");
+        return data.map(v => ({ ...v, game: normalizeGameName(v.game) }));
+      } catch {
+        return loadVideos();
+      }
+    }
+
+    let videos = [];
     let favorites = loadFavs();
-    applyRole();
+
+    (async function initGalaxyTV() {
+      videos = await loadVideosFromRepo();
+      favorites = loadFavs();
+      applyRole();
+      setFormType("letsplay");
+      renderCatalog();
+      renderContinueBanner();
+    })();
 
     function saveVideos() { localStorage.setItem(STORAGE_KEY, JSON.stringify(videos)); }
 
@@ -4520,11 +4540,6 @@ body:not(.is-owner) .owner-only-inline {
     gameFilter.onchange = renderCatalog;
     sortSelect.onchange = renderCatalog;
     searchInput.oninput = renderCatalog;
-
-    applyRole();
-    setFormType("letsplay");
-    renderCatalog();
-    renderContinueBanner();
 
     /* ===== Schnellsuche ===== */
     const qsOverlay = document.getElementById("qsOverlay");
